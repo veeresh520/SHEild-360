@@ -11,7 +11,7 @@ Built as a college mini project by Viresh R (II Year CSE, RYMEC).
 - **Laptop/desktop**: the app shows in a phone frame next to a side panel for jumping between screens
 
 ## Run it
-Open the live site (GitHub Pages), or open `index.html` in any browser.
+Open the live site: https://sheild360-nine.vercel.app, or open `index.html` in any browser.
 
 ## Install
 - **Android (Chrome):** tap **Install** on the banner, or ⋮ menu → *Install app*

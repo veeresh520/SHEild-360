@@ -10,9 +10,9 @@
 <meta property="og:site_name" content="SHEild 360">
 <meta property="og:title" content="SHEild 360 – Your Safety, Our Priority">
 <meta property="og:description" content="One-tap SOS, live location sharing, journey check-ins and trusted contacts. Free women's safety app in English, Hindi and Kannada.">
-<meta property="og:url" content="https://veeresh520.github.io/SHEild-360/">
-<meta property="og:image" content="https://veeresh520.github.io/SHEild-360/icons/og-image.jpg">
-<meta property="og:image:secure_url" content="https://veeresh520.github.io/SHEild-360/icons/og-image.jpg">
+<meta property="og:url" content="https://sheild360-nine.vercel.app/">
+<meta property="og:image" content="https://sheild360-nine.vercel.app/icons/og-image.jpg">
+<meta property="og:image:secure_url" content="https://sheild360-nine.vercel.app/icons/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,11 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SHEild 360 – Your Safety, Our Priority">
 <meta name="twitter:description" content="One-tap SOS, live location sharing, journey check-ins and trusted contacts.">
-<meta name="twitter:image" content="https://veeresh520.github.io/SHEild-360/icons/og-image.jpg">
-<link rel="canonical" href="https://veeresh520.github.io/SHEild-360/">
+<meta name="twitter:image" content="https://sheild360-nine.vercel.app/icons/og-image.jpg">
+<link rel="canonical" href="https://sheild360-nine.vercel.app/">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FAF8FF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#130C22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#3E1590">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -656,6 +655,7 @@ function applyLang(){document.documentElement.lang=S.lang;$$('[data-i]').forEach
 
 /* ---------- navigation ---------- */
 const TABS=['home','explore','safety','profile'],BARE=['splash'];
+function setBar(){requestAnimationFrame(()=>{const cs=getComputedStyle(document.documentElement);const c=(BARE.includes(S.cur)?cs.getPropertyValue('--splash'):cs.getPropertyValue('--bg')).trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)})}
 function show(id){
   $$('.screen').forEach(s=>s.classList.remove('on'));
   const el=$('#s-'+id);el.classList.add('on');el.scrollTop=0;S.cur=id;
@@ -664,6 +664,7 @@ function show(id){
   ph.classList.toggle('bare',BARE.includes(id));
   $$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
   hooks[id]&&hooks[id]();
+  setBar();
 }
 function go(id){if(S.cur!==id&&!TABS.includes(S.cur)||TABS.includes(S.cur)&&!TABS.includes(id))S.stack.push(S.cur);show(id)}
 function back(){const p=S.stack.pop()||'home';show(p)}
@@ -872,13 +873,13 @@ function ask(q){
   setTimeout(()=>{const e=$('#typing');if(e){e.removeAttribute('id');e.textContent=aiAnswer(q);c.scrollTop=c.scrollHeight}},800);$('#aiIn').value=''}
 
 /* ---------- actions ---------- */
-const APP_URL='https://veeresh520.github.io/SHEild-360/';
-function appURL(){return /^https?:$/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?location.origin+location.pathname.replace(/index\.html$/,''):APP_URL}
+const APP_URL='https://sheild360-nine.vercel.app/';
+function appURL(){return APP_URL}
 function shareText(){return '🛡️ *SHEild 360* – Your Safety, Our Priority\n\n🚨 One-tap SOS to alert trusted contacts\n📍 Live location sharing\n🧭 Journey check-ins till you reach home\n🏥 Nearby safe places\n🌐 English · हिन्दी · ಕನ್ನಡ\n\nFree, and installs on any phone 👇'}
 function shareMsg(){return shareText()+'\n'+appURL()}
 function shareApp(){
   vib(15);
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'SHEild 360',text:shareText(),url:appURL()}).catch(()=>{});return}
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({url:appURL()}).catch(()=>{});return}
   openSheet(`<div class="h3" style="font-size:1.2em">Share SHEild 360</div><div class="sub">Invite friends and family to stay safe.</div>
   <div class="sharepreview"><img src="icons/og-image.jpg" alt=""><div><b>SHEild 360 – Your Safety, Our Priority</b><br><span class="sub">${appURL().replace(/^https?:\/\//,'')}</span></div></div>
   <div class="shareopts">
@@ -889,10 +890,10 @@ function shareApp(){
 }
 const A={
  'share-app'(){shareApp()},
- 'share-wa'(){window.open('https://wa.me/?text='+encodeURIComponent(shareMsg()),'_blank');closeSheet()},
+ 'share-wa'(){window.open('https://wa.me/?text='+encodeURIComponent(appURL()),'_blank');closeSheet()},
  'share-url'(){try{navigator.clipboard.writeText(appURL()).catch(()=>{})}catch(e){}closeSheet();toast('Link copied','copy')},
  'share-copy'(){const t=shareMsg();try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}closeSheet();toast('Invite message copied','copy')},
- 'share-more'(){closeSheet();navigator.share&&navigator.share({title:'SHEild 360',text:shareText(),url:appURL()}).catch(()=>{})},
+ 'share-more'(){closeSheet();navigator.share&&navigator.share({url:appURL()}).catch(()=>{})},
  'ob-next'(){const n=(S.ob||0)+1;if(n>2&&S.ob===2){S.ob=0;show('auth');return}S.ob=n;obRender()},
  'ob-skip'(){show('auth')},
  'auth-tab'(el){const r=el.dataset.val==='register';S.reg=r;$$('#authSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#fName').hidden=!r;$('#authTitle').textContent=r?'Create your account':'Welcome back';$('#authSub').textContent=r?'Join SHEild 360 in under a minute.':'Log in to open your safety network.';$('#authGo').textContent=r?'Create account':'Log in'},
@@ -969,7 +970,7 @@ const A={
 };
 function obRender(){const n=S.ob||0;$$('.ob-slide').forEach(s=>s.style.transform=`translateX(${-100*n}%)`);$$('#obDots i').forEach((d,i)=>d.classList.toggle('on',i===n));$('#obStep').textContent=(n+1)+' / 3';$('#obNext').textContent=n===2?'Get started':'Next'}
 function curDark(){const d=document.documentElement.dataset.theme;return d==='dark'}
-function setTheme(v){S.theme=v;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;
+function setTheme(v){setTimeout(setBar);S.theme=v;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;
   $$('#thSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===v));$('#themeLabel').textContent=curDark()?'Switch to light':'Switch to dark';
   if(S.cur==='track')renderTrack();if(S.cur==='places')renderPlaces()}
 
