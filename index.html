@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SHEild 360</title>
 <meta name="description" content="SHEild 360 – women's personal safety app: SOS, live location sharing, journey check-ins, trusted contacts and safe places. English, Hindi and Kannada.">
+<!-- Link preview (WhatsApp, Telegram, Instagram, X, LinkedIn) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHEild 360">
+<meta property="og:title" content="SHEild 360 – Your Safety, Our Priority">
+<meta property="og:description" content="One-tap SOS, live location sharing, journey check-ins and trusted contacts. Free women's safety app in English, Hindi and Kannada.">
+<meta property="og:url" content="https://veeresh520.github.io/SHEild-360/">
+<meta property="og:image" content="https://veeresh520.github.io/SHEild-360/icons/og-image.jpg">
+<meta property="og:image:secure_url" content="https://veeresh520.github.io/SHEild-360/icons/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SHEild 360 personal safety app with a red SOS button">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SHEild 360 – Your Safety, Our Priority">
+<meta name="twitter:description" content="One-tap SOS, live location sharing, journey check-ins and trusted contacts.">
+<meta name="twitter:image" content="https://veeresh520.github.io/SHEild-360/icons/og-image.jpg">
+<link rel="canonical" href="https://veeresh520.github.io/SHEild-360/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FAF8FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#130C22" media="(prefers-color-scheme: dark)">
@@ -257,6 +274,15 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 /* Mouse/trackpad: hover feedback */
 @media (hover:hover){.card,.iconbtn,.tabbar button{transition:transform .15s,border-color .15s}.iconbtn:hover{border-color:var(--primary)}.tabbar button:hover{color:var(--primary)}}
 
+/* ---- Share ---- */
+.sharecard{background:linear-gradient(135deg,var(--lav),var(--surface2));border-color:transparent}
+.shareopts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.shareopts button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;background:var(--surface2);font-weight:700;font-size:.88em}
+.shareopts .b{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.sharepreview{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface2)}
+.sharepreview img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover}
+.sharepreview div{padding:10px 12px;font-size:.88em;line-height:1.4}
+
 /* ---- Install banner ---- */
 .installbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:100;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;
   padding:10px 10px 10px 12px;border-radius:20px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.8,.2,1);visibility:hidden}
@@ -328,6 +354,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
     <p>A women's personal safety companion. SOS, live location, journey check-ins, trusted contacts and safe places in one app.</p>
     <div><h4>Jump to a screen</h4><div class="jump" id="jump"></div></div>
     <button class="themebtn" data-act="theme"><svg class="i"><use href="#moon"/></svg><span id="themeLabel">Switch theme</span></button>
+    <button class="themebtn" data-act="share-app"><svg class="i"><use href="#share"/></svg>Share app</button>
     <button class="railinstall" id="railInstall" type="button"><svg class="i"><use href="#arrow-down"/></svg>Install app</button>
     <div class="note"><b>Prototype with sample data.</b> No alert is sent and no call is placed. In a real emergency, dial 112.</div>
   </aside>
@@ -396,7 +423,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       <div class="hero-greet">
         <button class="av" data-go="profile" style="--h:270" aria-label="Profile">A</button>
         <div class="t"><span class="sub"><span data-i="greet">Good evening</span>,</span><b>Ananya</b></div>
-        <button class="iconbtn" data-go="notifs" aria-label="Notifications"><svg class="i"><use href="#bell"/></svg><span class="dot" id="nBadge">3</span></button>
+        <button class="iconbtn" data-act="share-app" aria-label="Share app"><svg class="i"><use href="#share"/></svg></button><button class="iconbtn" data-go="notifs" aria-label="Notifications"><svg class="i"><use href="#bell"/></svg><span class="dot" id="nBadge">3</span></button>
       </div>
       <div class="pad">
         <div class="control"><svg class="shield" viewBox="0 0 64 72"><use href="#logo"/></svg><div class="grow"><div class="h3" data-i="incontrol">You're in control.</div><div class="sub" data-i="configured">Your emergency network is configured.</div><div class="row" style="margin-top:8px"><div class="stack" id="homeStack"></div><span class="chip ok" id="homeReady">3 ready</span></div></div></div>
@@ -457,7 +484,10 @@ input[type=range]{width:100%;accent-color:var(--primary)}
           <div class="field" style="margin-bottom:10px"><label class="lbl" for="pNote">Medical notes</label><textarea id="pNote" rows="2">No known allergies.</textarea></div>
           <div class="field" style="margin-bottom:12px"><label class="lbl" for="pHome">Home area</label><input id="pHome" value="Jayanagar, Bengaluru"></div>
           <button class="btn" data-act="save-profile">Save profile</button></div>
+        <div class="card sharecard"><div class="row" style="margin-bottom:12px"><svg width="40" height="45" viewBox="0 0 64 72"><use href="#logo"/></svg><div class="grow"><div class="h3">Keep your friends safe too</div><div class="sub">Share SHEild 360 with your sisters, friends and family.</div></div></div>
+          <button class="btn" data-act="share-app"><svg class="i"><use href="#share"/></svg>Share app</button></div>
         <div class="card"><div class="list">
+          <button class="row" style="width:100%;text-align:left" data-act="share-app"><div class="ico"><svg class="i"><use href="#share"/></svg></div><b class="grow">Share SHEild 360</b><svg class="i"><use href="#chev-r"/></svg></button>
           <button class="row" style="width:100%;text-align:left" data-go="history"><div class="ico"><svg class="i"><use href="#history"/></svg></div><b class="grow">Incident history</b><svg class="i"><use href="#chev-r"/></svg></button>
           <button class="row" style="width:100%;text-align:left" data-go="privacy"><div class="ico"><svg class="i"><use href="#lock"/></svg></div><b class="grow">Privacy and security</b><svg class="i"><use href="#chev-r"/></svg></button>
           <button class="row" style="width:100%;text-align:left" data-go="lang"><div class="ico"><svg class="i"><use href="#globe"/></svg></div><b class="grow">Language and accessibility</b><svg class="i"><use href="#chev-r"/></svg></button>
@@ -842,7 +872,27 @@ function ask(q){
   setTimeout(()=>{const e=$('#typing');if(e){e.removeAttribute('id');e.textContent=aiAnswer(q);c.scrollTop=c.scrollHeight}},800);$('#aiIn').value=''}
 
 /* ---------- actions ---------- */
+const APP_URL='https://veeresh520.github.io/SHEild-360/';
+function appURL(){return /^https?:$/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?location.origin+location.pathname.replace(/index\.html$/,''):APP_URL}
+function shareText(){return '🛡️ *SHEild 360* – Your Safety, Our Priority\n\n🚨 One-tap SOS to alert trusted contacts\n📍 Live location sharing\n🧭 Journey check-ins till you reach home\n🏥 Nearby safe places\n🌐 English · हिन्दी · ಕನ್ನಡ\n\nFree, and installs on any phone 👇'}
+function shareMsg(){return shareText()+'\n'+appURL()}
+function shareApp(){
+  vib(15);
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'SHEild 360',text:shareText(),url:appURL()}).catch(()=>{});return}
+  openSheet(`<div class="h3" style="font-size:1.2em">Share SHEild 360</div><div class="sub">Invite friends and family to stay safe.</div>
+  <div class="sharepreview"><img src="icons/og-image.jpg" alt=""><div><b>SHEild 360 – Your Safety, Our Priority</b><br><span class="sub">${appURL().replace(/^https?:\/\//,'')}</span></div></div>
+  <div class="shareopts">
+    <button data-act="share-wa"><span class="b" style="background:#25D366"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 2a10 10 0 00-8.600 15.100L2 22l5-1.300A10 10 0 1012 2zm0 18.200a8.200 8.200 0 01-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1112 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.100-.6.800-.8 1-.3.200-.5.100a6.700 6.700 0 01-2-1.200 7.400 7.400 0 01-1.400-1.700c-.1-.2 0-.4.100-.5l.4-.4.2-.4a.5.5 0 000-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.300 3 3 0 00-.9 2.200 5.200 5.200 0 001.100 2.700 11.800 11.800 0 004.500 4c1.700.7 2.300.8 3.100.6a2.700 2.700 0 001.800-1.200 2.200 2.200 0 00.1-1.200c0-.1-.2-.2-.5-.3z"/></svg></span>WhatsApp</button>
+    <button data-act="share-copy"><span class="b" style="background:var(--primary)">${I('copy')}</span>Copy invite</button>
+    ${navigator.share?`<button data-act="share-more"><span class="b" style="background:var(--blue)">${I('share')}</span>More</button>`:`<button data-act="share-url"><span class="b" style="background:var(--blue)">${I('globe')}</span>Copy link</button>`}
+  </div>`);
+}
 const A={
+ 'share-app'(){shareApp()},
+ 'share-wa'(){window.open('https://wa.me/?text='+encodeURIComponent(shareMsg()),'_blank');closeSheet()},
+ 'share-url'(){try{navigator.clipboard.writeText(appURL()).catch(()=>{})}catch(e){}closeSheet();toast('Link copied','copy')},
+ 'share-copy'(){const t=shareMsg();try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}closeSheet();toast('Invite message copied','copy')},
+ 'share-more'(){closeSheet();navigator.share&&navigator.share({title:'SHEild 360',text:shareText(),url:appURL()}).catch(()=>{})},
  'ob-next'(){const n=(S.ob||0)+1;if(n>2&&S.ob===2){S.ob=0;show('auth');return}S.ob=n;obRender()},
  'ob-skip'(){show('auth')},
  'auth-tab'(el){const r=el.dataset.val==='register';S.reg=r;$$('#authSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#fName').hidden=!r;$('#authTitle').textContent=r?'Create your account':'Welcome back';$('#authSub').textContent=r?'Join SHEild 360 in under a minute.':'Log in to open your safety network.';$('#authGo').textContent=r?'Create account':'Log in'},

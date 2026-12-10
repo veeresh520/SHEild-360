@@ -24,4 +24,4 @@ Open the live site (GitHub Pages), or open `index.html` in any browser.
 | `index.html` | The whole app |
 | `manifest.webmanifest` | App name, icons and colours for installing |
 | `sw.js` | Service worker for offline support |
-| `icons/` | App icons |
+| `icons/` | App icons and the share preview image (`og-image.jpg`) |
