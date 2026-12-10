@@ -1,5 +1,5 @@
 // SHEild 360 service worker: works offline after the first visit.
-const CACHE = 'sheild360-v2';
+const CACHE = 'sheild360-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 

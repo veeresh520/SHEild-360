@@ -1001,6 +1001,35 @@ function clock(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString
 clock();setInterval(clock,20000);
 renderBadge();setTheme('light');applyA11y();obRender();
 show('splash');
+/* Phone back button / back gesture: move back inside the app instead of closing it.
+   One extra history entry acts as a guard; each back press is caught here and re-armed. */
+(function(){
+  let armed=false,exitTimer=null;
+  function arm(){if(!armed){history.pushState({sheild:1},'');armed=true}}
+  function handleBack(){
+    const layer=$('#layer');
+    if(layer.classList.contains('on')){if(!layer.dataset.lock)closeSheet();return true}
+    const cur=S.cur;
+    if(cur==='sos'){
+      if(S.inc){toast('SOS is active. Tap “I\'m safe” to end it.','siren');return true}
+      cancelSOS();return true}
+    if(cur==='onboard'&&(S.ob||0)>0){S.ob--;obRender();return true}
+    if(cur==='auth'&&!S.stack.length){show('onboard');return true}
+    if(S.stack.length){back();return true}
+    if(TABS.includes(cur)&&cur!=='home'){show('home');return true}
+    return false; // home, splash or first onboarding page: nothing left to go back to
+  }
+  addEventListener('popstate',()=>{
+    armed=false;
+    if(exitTimer){clearTimeout(exitTimer);exitTimer=null}
+    if(handleBack()){arm();return}
+    // Nothing to go back to: a second back press within 2 s closes the app.
+    toast('Press back again to exit','out');
+    exitTimer=setTimeout(()=>{exitTimer=null;arm()},2000);
+  });
+  if(history.state&&history.state.sheild)history.replaceState(null,'');
+  arm();
+})();
 S.timers.splash=setTimeout(()=>{if(S.cur==='splash')show('onboard')},2500);
 $('#s-splash').addEventListener('click',()=>{clearTimeout(S.timers.splash);show('onboard')});
 })();
