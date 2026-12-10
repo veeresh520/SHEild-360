@@ -395,9 +395,9 @@ input[type=range]{width:100%;accent-color:var(--primary)}
         <h2 id="authTitle">Welcome back</h2>
         <p class="sub" id="authSub">Log in to open your safety network.</p>
         <div class="seg" id="authSeg"><button class="on" data-act="auth-tab" data-val="login">Log in</button><button data-act="auth-tab" data-val="register">Register</button></div>
-        <div class="field" id="fName" hidden><label class="lbl" for="inName">Full name</label><input id="inName" autocomplete="off" placeholder="Ananya Rao"></div>
-        <div class="field"><label class="lbl" for="inUser">Phone or email</label><input id="inUser" autocomplete="off" value="ananya@college.edu" placeholder="you@college.edu"></div>
-        <div class="field"><label class="lbl" for="inPw">Password</label><div class="pw"><input id="inPw" type="password" value="sheild360" autocomplete="off"><button data-act="show-pw" id="pwBtn">Show</button></div></div>
+        <div class="field" id="fName" hidden><label class="lbl" for="inName">Full name</label><input id="inName" autocomplete="off" placeholder="Your full name"></div>
+        <div class="field"><label class="lbl" for="inUser">Phone or email</label><input id="inUser" autocomplete="off" autocapitalize="none" placeholder="you@college.edu"></div>
+        <div class="field"><label class="lbl" for="inPw">Password</label><div class="pw"><input id="inPw" type="password" autocomplete="off"><button data-act="show-pw" id="pwBtn">Show</button></div></div>
         <button class="btn" id="authGo" data-act="auth-submit">Log in</button>
         <button class="btn sec" data-act="auth-bio"><svg class="i"><use href="#finger"/></svg>Use fingerprint</button>
         <p class="sub" style="text-align:center;margin:0">Your data is encrypted in transit and at rest.</p>
@@ -421,8 +421,8 @@ input[type=range]{width:100%;accent-color:var(--primary)}
     <!-- HOME -->
     <section class="screen has-tabs" id="s-home" data-tab="home">
       <div class="hero-greet">
-        <button class="av" data-go="profile" style="--h:270" aria-label="Profile">A</button>
-        <div class="t"><span class="sub"><span data-i="greet">Good evening</span>,</span><b>Ananya</b></div>
+        <button class="av u-init" data-go="profile" style="--h:270" aria-label="Profile">A</button>
+        <div class="t"><span class="sub"><span data-i="greet">Good evening</span>,</span><b class="u-first">there</b></div>
         <button class="iconbtn" data-act="share-app" aria-label="Share app"><svg class="i"><use href="#share"/></svg></button><button class="iconbtn" data-go="notifs" aria-label="Notifications"><svg class="i"><use href="#bell"/></svg><span class="dot" id="nBadge">3</span></button>
       </div>
       <div class="pad">
@@ -451,7 +451,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       <div class="pad">
         <div class="quick" style="grid-template-columns:repeat(2,1fr)" id="exGrid"></div>
         <div class="card"><div class="row" style="margin-bottom:10px"><div class="ico"><svg class="i"><use href="#spark"/></svg></div><div class="grow"><div class="h3">SHEild Intelligence</div><div class="sub">Suggestions you can check. It never decides if you are in danger.</div></div></div>
-          <div class="chat" id="chat"><div class="bubble">Hi Ananya. Ask me about routes, nearby help or what to do if you feel unsafe.</div></div>
+          <div class="chat" id="chat"><div class="bubble">Hi <span class="u-first">there</span>. Ask me about routes, nearby help or what to do if you feel unsafe.</div></div>
           <div class="filters" style="margin:10px 0"><button data-act="ai-chip" data-q="I feel unsafe">I feel unsafe</button><button data-act="ai-chip" data-q="Nearest help">Nearest help</button><button data-act="ai-chip" data-q="Safest way home">Safest way home</button></div>
           <div class="row"><div class="field grow"><input id="aiIn" placeholder="Ask something" aria-label="Ask SHEild Intelligence"></div><button class="iconbtn" data-act="ai-send" aria-label="Send"><svg class="i"><use href="#send"/></svg></button></div></div>
       </div>
@@ -478,11 +478,11 @@ input[type=range]{width:100%;accent-color:var(--primary)}
     <section class="screen has-tabs" id="s-profile" data-tab="profile">
       <div class="hdr"><h2>Profile</h2></div>
       <div class="pad">
-        <div class="card row"><div class="av" style="--h:270;width:60px;height:60px;font-size:1.4em">A</div><div class="grow"><div class="h3">Ananya Rao</div><div class="sub">ananya@college.edu</div></div><span class="chip ok">Verified</span></div>
+        <div class="card row"><div class="av u-init" style="--h:270;width:60px;height:60px;font-size:1.4em">A</div><div class="grow"><div class="h3 u-name">Guest</div><div class="sub u-id"></div></div></div>
         <div class="card"><div class="h3" style="margin-bottom:4px">Emergency profile</div><div class="sub" style="margin-bottom:12px">Optional. Shown to trusted contacts during an active emergency.</div>
-          <div class="field" style="margin-bottom:10px"><label class="lbl" for="pBlood">Blood group</label><select id="pBlood"><option>A+</option><option>A-</option><option selected>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
-          <div class="field" style="margin-bottom:10px"><label class="lbl" for="pNote">Medical notes</label><textarea id="pNote" rows="2">No known allergies.</textarea></div>
-          <div class="field" style="margin-bottom:12px"><label class="lbl" for="pHome">Home area</label><input id="pHome" value="Jayanagar, Bengaluru"></div>
+          <div class="field" style="margin-bottom:10px"><label class="lbl" for="pBlood">Blood group</label><select id="pBlood"><option value="">Not set</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="field" style="margin-bottom:10px"><label class="lbl" for="pNote">Medical notes</label><textarea id="pNote" rows="2" placeholder="Allergies, conditions, medication"></textarea></div>
+          <div class="field" style="margin-bottom:12px"><label class="lbl" for="pHome">Home area</label><input id="pHome" placeholder="Area or locality"></div>
           <button class="btn" data-act="save-profile">Save profile</button></div>
         <div class="card sharecard"><div class="row" style="margin-bottom:12px"><svg width="40" height="45" viewBox="0 0 64 72"><use href="#logo"/></svg><div class="grow"><div class="h3">Keep your friends safe too</div><div class="sub">Share SHEild 360 with your sisters, friends and family.</div></div></div>
           <button class="btn" data-act="share-app"><svg class="i"><use href="#share"/></svg>Share app</button></div>
@@ -522,12 +522,12 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       <div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2>Live tracking</h2><span class="chip ok" id="trkState">Sharing</span></div>
       <div class="pad">
         <div class="seg" id="viewSeg"><button class="on" data-act="view" data-val="me">My view</button><button data-act="view" data-val="guardian">Guardian view</button></div>
-        <div class="guardian" id="gBanner"><svg class="i"><use href="#eye"/></svg><span id="gTxt">Watching Ananya's journey as Mom</span></div>
+        <div class="guardian" id="gBanner"><svg class="i"><use href="#eye"/></svg><span id="gTxt">Watching <span class="u-first">your</span> journey as Mom</span></div>
         <div class="mapc" id="trkMap"></div>
         <div class="meta"><div><b id="mEta">18 min</b><span>Arrival</span></div><div><b id="mBat">78%</b><span>Battery</span></div><div><b id="mNet">Online</b><span id="mUpd">Updated now</span></div></div>
         <div class="card"><div class="sp" style="margin-bottom:10px"><div class="h3">Tracking link</div><span class="chip warn" id="expChip">Expires in 2 h</span></div>
           <div class="seg" id="expSeg"><button data-act="expiry" data-val="30 min">30 min</button><button data-act="expiry" data-val="1 h">1 h</button><button class="on" data-act="expiry" data-val="2 h">2 h</button></div>
-          <div class="row" style="margin-top:12px"><div class="field grow"><input readonly value="sheild.app/t/ananya-9f3k" id="linkIn" aria-label="Tracking link"></div><button class="iconbtn" data-act="copy-link" aria-label="Copy link"><svg class="i"><use href="#copy"/></svg></button></div>
+          <div class="row" style="margin-top:12px"><div class="field grow"><input readonly value="sheild.app/t/me" id="linkIn" aria-label="Tracking link"></div><button class="iconbtn" data-act="copy-link" aria-label="Copy link"><svg class="i"><use href="#copy"/></svg></button></div>
           <button class="btn ghost" style="margin-top:12px" data-act="stop-share">Stop sharing</button></div>
         <div class="card"><div class="h3" style="margin-bottom:4px">Safety simulations</div><div class="sub" style="margin-bottom:12px">Try how SHEild 360 reacts.</div>
           <div class="filters" style="flex-wrap:wrap;overflow:visible"><button data-act="sim-dev">Route deviation</button><button data-act="sim-bat">Low battery</button><button data-act="sim-off" id="offBtn">Go offline</button><button data-act="sim-arrive">Arrive safely</button></div></div>
@@ -676,6 +676,47 @@ function show(id){
 }
 function go(id){if(S.cur!==id&&!TABS.includes(S.cur)||TABS.includes(S.cur)&&!TABS.includes(id))S.stack.push(S.cur);show(id)}
 function back(){const p=S.stack.pop()||'home';show(p)}
+
+/* ---------- accounts (prototype: stored on this device only) ---------- */
+let U=null;
+const normId=v=>{v=String(v||'').trim();return v.includes('@')?v.toLowerCase():v.replace(/[\s\-()]/g,'')};
+function getUsers(){try{return JSON.parse(localStorage.getItem('sheild.users')||'{}')}catch(e){return {}}}
+function putUsers(u){try{localStorage.setItem('sheild.users',JSON.stringify(u))}catch(e){}}
+async function hashPw(id,pw){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sheild360|'+id+'|'+pw));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+btoa(unescape(encodeURIComponent(id+'|'+pw)))}}
+function firstName(){return U?(U.name.trim().split(/\s+/)[0]||U.name):''}
+function slug(){return U?(firstName().toLowerCase().replace(/[^a-z0-9]/g,'')||'me'):'me'}
+function applyUser(){
+  if(!U)return;
+  $$('.u-init').forEach(e=>e.textContent=(U.name.trim()[0]||'?').toUpperCase());
+  $$('.u-first').forEach(e=>e.textContent=firstName());
+  $$('.u-name').forEach(e=>e.textContent=U.name);
+  $$('.u-id').forEach(e=>e.textContent=U.id);
+  $('#pBlood').value=U.blood||'';$('#pNote').value=U.note||'';$('#pHome').value=U.home||'';
+  $('#linkIn').value='sheild.app/t/'+slug()+'-9f3k';
+}
+function signIn(id){const u=getUsers()[id];if(!u)return false;U=Object.assign({id},u);try{localStorage.setItem('sheild.session',id);localStorage.setItem('sheild.last',id)}catch(e){}applyUser();return true}
+function signOut(){U=null;try{localStorage.removeItem('sheild.session')}catch(e){}}
+function hooks_auth_tab(el){const r=el.dataset.val==='register';S.reg=r;$$('#authSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#fName').hidden=!r;$('#authTitle').textContent=r?'Create your account':'Welcome back';$('#authSub').textContent=r?'Join SHEild 360 in under a minute.':'Log in to open your safety network.';$('#authGo').textContent=r?'Create account':'Log in'}
+function authTab(r){hooks_auth_tab($$('#authSeg button')[r?1:0])}
+
+async function doAuth(){
+  const idEl=$('#inUser'),pwEl=$('#inPw'),nmEl=$('#inName');
+  let ok=true;[idEl,pwEl].concat(S.reg?[nmEl]:[]).forEach(f=>{const bad=!f.value.trim();f.closest('.field').classList.toggle('err',bad);if(bad)ok=false});
+  if(!ok){toast('Please fill in the highlighted fields.','warn');return}
+  const id=normId(idEl.value),pw=pwEl.value,users=getUsers(),ex=users[id];
+  if(S.reg){
+    if(ex){authTab(false);toast('This account already exists. Please log in.','warn');return}
+    if(pw.length<6){pwEl.closest('.field').classList.add('err');toast('Password must be at least 6 characters.','warn');return}
+    users[id]={name:nmEl.value.trim().replace(/\s+/g,' '),pw:await hashPw(id,pw),blood:'',note:'',home:'',created:Date.now()};
+    putUsers(users);signIn(id);
+    toast('Account created','check');setTimeout(()=>{S.stack=[];show('setup')},500);
+  }else{
+    if(!ex){authTab(true);toast('No account found for this email. Please register.','warn');return}
+    if(ex.pw!==await hashPw(id,pw)){pwEl.closest('.field').classList.add('err');toast('Wrong password. Try again.','warn');return}
+    signIn(id);toast('Logged in','check');setTimeout(()=>{S.stack=[];show('home')},500);
+  }
+}
+
 const hooks={home:()=>renderHome(),explore:renderExplore,safety:renderSafety,contacts:renderContacts,places:renderPlaces,history:renderHistory,notifs:renderNotifs,privacy:renderPrivacy,track:renderTrack,journey:renderJourney,
   onboard:()=>{},auth:()=>{}};
 
@@ -752,7 +793,7 @@ function updateTrackMeta(){
   $('#mEta').textContent=j?eta():'--';$('#mBat').textContent=S.battery+'%';
   $('#mNet').textContent=S.online?'Online':'Offline';$('#mUpd').textContent=S.online?(j?'Updated '+(j.upd||0)+'s ago':'Updated now'):'Queued to send';
   if($('#oEta'))$('#oEta').textContent=j?eta():'Not started';
-  $('#gTxt').textContent=j?`Watching Ananya's journey as Mom`:`No active journey to watch`;
+  $('#gTxt').textContent=j?`Watching ${U?firstName():'your'}'s journey as Mom`:`No active journey to watch`;
   $('#batpct').textContent=S.battery+'%';
 }
 
@@ -904,12 +945,10 @@ const A={
  'share-more'(){closeSheet();navigator.share&&navigator.share({url:appURL()}).catch(()=>{})},
  'ob-next'(){const n=(S.ob||0)+1;if(n>2&&S.ob===2){S.ob=0;show('auth');return}S.ob=n;obRender()},
  'ob-skip'(){show('auth')},
- 'auth-tab'(el){const r=el.dataset.val==='register';S.reg=r;$$('#authSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#fName').hidden=!r;$('#authTitle').textContent=r?'Create your account':'Welcome back';$('#authSub').textContent=r?'Join SHEild 360 in under a minute.':'Log in to open your safety network.';$('#authGo').textContent=r?'Create account':'Log in'},
+ 'auth-tab'(el){hooks_auth_tab(el)},
  'show-pw'(){const i=$('#inPw'),s=i.type==='password';i.type=s?'text':'password';$('#pwBtn').textContent=s?'Hide':'Show'},
- 'auth-submit'(){let ok=true;[['inUser'],['inPw']].concat(S.reg?[['inName']]:[]).forEach(([id])=>{const f=$('#'+id),bad=!f.value.trim();f.closest('.field').classList.toggle('err',bad);if(bad)ok=false});
-   if(!ok){toast('Please fill in the highlighted fields.','warn');return}
-   toast(S.reg?'Account created':'Logged in','check');setTimeout(()=>{S.stack=[];show(S.reg?'setup':'home')},500)},
- 'auth-bio'(){toast('Fingerprint recognised','finger');setTimeout(()=>{S.stack=[];show('home')},600)},
+ 'auth-submit'(){return doAuth()},
+ 'auth-bio'(){const last=localStorage.getItem('sheild.last');if(!last||!getUsers()[last]){toast('Log in or register first to use fingerprint.','warn');return}toast('Fingerprint recognised','finger');signIn(last);setTimeout(()=>{S.stack=[];show('home')},600)},
  'st-loc'(el){S.locOK=true;el.textContent='Allowed';el.className='chip ok'},
  'st-not'(el){S.notOK=true;el.textContent='Allowed';el.className='chip ok'},
  'st-con'(el){const n=$('#stCName').value.trim()||'Mom';S.contacts[0].name=n;S.conOK=true;el.innerHTML=I('check')+' Added';el.className='btn green'},
@@ -917,7 +956,7 @@ const A={
  'why'(){$('#why').classList.toggle('on')},
  'call112'(){callSheet('112')},'call'(el){callSheet(el.dataset.n)},
  'sos-now'(){fire()},'sos-cancel'(){cancelSOS()},
- 'share-link'(){try{navigator.clipboard.writeText('https://sheild.app/t/ananya-9f3k').catch(()=>{})}catch(e){}toast('Live location link copied','copy')},
+ 'share-link'(){try{navigator.clipboard.writeText('https://sheild.app/t/'+slug()+'-9f3k').catch(()=>{})}catch(e){}toast('Live location link copied','copy')},
  'audio'(el){if(el.getAttribute('aria-checked')==='true'){el.setAttribute('aria-checked','false');toast('Recording stopped','mic');return}
    openSheet(`<div style="display:flex;flex-direction:column;gap:12px"><div class="ico" style="width:56px;height:56px">${I('mic')}</div><h3>Record audio?</h3><p class="sub" style="margin:0">SHEild 360 will record audio from this device and attach it to this incident. Only you and your trusted contacts can hear it. Recording laws differ by place, so make sure it is allowed where you are.</p></div><button class="btn" data-act="audio-yes">I consent, start recording</button><button class="btn ghost" data-act="close-sheet">Not now</button>`)},
  'audio-yes'(){closeSheet();$('#audioTg').setAttribute('aria-checked','true');toast('Recording started','mic')},
@@ -958,7 +997,7 @@ const A={
  'add-open'(){openSheet(`<h3>Add trusted contact</h3><div class="field"><label class="lbl" for="nName">Name</label><input id="nName" placeholder="Name"></div><div class="field"><label class="lbl" for="nPhone">Phone</label><input id="nPhone" placeholder="+91 98450 00000"></div><div class="field"><label class="lbl" for="nRel">Relation</label><select id="nRel"><option>Friend</option><option>Parent</option><option>Sibling</option><option>Roommate</option></select></div><button class="btn" data-act="add-save">Send invitation</button><button class="btn sec" data-act="copy-inv">${I('copy')}Copy invite link</button>`)},
  'add-save'(){const n=$('#nName').value.trim(),p=$('#nPhone').value.trim();if(!n){toast('Enter a name.','warn');return}
    S.contacts.push({id:Date.now(),name:n,rel:$('#nRel').value,phone:p||'+91 98450 00009',st:'invited',guardian:false,h:Math.floor(Math.random()*360),share:false});closeSheet();renderContacts();toast('Invitation sent to '+n,'send')},
- 'copy-inv'(){try{navigator.clipboard.writeText('https://sheild.app/invite/ananya-7q2').catch(()=>{})}catch(e){}toast('Invite link copied','copy')},
+ 'copy-inv'(){try{navigator.clipboard.writeText('https://sheild.app/invite/'+slug()+'-7q2').catch(()=>{})}catch(e){}toast('Invite link copied','copy')},
  'test'(el){const c=S.contacts.find(x=>x.id==el.dataset.id);el.textContent='Sending…';
    setTimeout(()=>{if(c.st==='invited'){el.textContent='Resend';toast('Invitation resent to '+c.name,'send');return}el.textContent='Delivered';S.tested=true;toast('Test alert delivered to '+c.name,'check');push('ok','check','Test alert delivered to '+c.name);setTimeout(()=>{el.textContent='Test'},2200)},1100)},
  'up'(el){const i=S.contacts.findIndex(x=>x.id==el.dataset.id);if(i>0){[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];renderContacts()}},
@@ -972,8 +1011,8 @@ const A={
  'export'(){toast('Your data export is being prepared','share')},
  'delete-data'(){openSheet(`<div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center"><div class="ico sos" style="width:64px;height:64px;border-radius:50%">${I('trash')}</div><h3>Delete all your data?</h3><p class="sub" style="margin:0">This removes your profile, contacts and history. It cannot be undone. (Prototype: nothing is deleted.)</p></div><button class="btn red" data-act="del-yes">Delete</button><button class="btn ghost" data-act="close-sheet">Cancel</button>`)},
  'del-yes'(){closeSheet();toast('Prototype: nothing was deleted','trash')},
- 'save-profile'(){toast('Emergency profile saved','check')},
- 'logout'(){S.stack=[];show('auth');toast('Logged out','out')},
+ 'save-profile'(){if(U){U.blood=$('#pBlood').value;U.note=$('#pNote').value.trim();U.home=$('#pHome').value.trim();const all=getUsers();if(all[U.id]){Object.assign(all[U.id],{blood:U.blood,note:U.note,home:U.home});putUsers(all)}}toast('Emergency profile saved','check')},
+ 'logout'(){signOut();$('#inUser').value='';$('#inPw').value='';$('#inName').value='';authTab(false);S.stack=[];show('auth');toast('Logged out','out')},
  'ai-send'(){ask($('#aiIn').value)},'ai-chip'(el){ask(el.dataset.q)}
 };
 function obRender(){const n=S.ob||0;$$('.ob-slide').forEach(s=>s.style.transform=`translateX(${-100*n}%)`);$$('#obDots i').forEach((d,i)=>d.classList.toggle('on',i===n));$('#obStep').textContent=(n+1)+' / 3';$('#obNext').textContent=n===2?'Get started':'Next'}
@@ -1013,7 +1052,8 @@ const saved=loadState('sheild.view',sessionStorage);
 if(prefs.lang&&prefs.lang!=='en'&&document.querySelector('#lgSeg [data-val="'+prefs.lang+'"]')){S.lang=prefs.lang;$$('#lgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===S.lang));applyLang()}
 S.ob=saved&&saved.ob||0;
 renderBadge();setTheme(prefs.theme||'light');applyA11y();obRender();
-const RESUME=saved&&saved.cur&&saved.cur!=='splash'&&document.getElementById('s-'+saved.cur);
+{const sid=localStorage.getItem('sheild.session');if(sid)signIn(sid)}
+const RESUME=saved&&saved.cur&&saved.cur!=='splash'&&document.getElementById('s-'+saved.cur)&&(U||['onboard','auth'].includes(saved.cur));
 if(RESUME){S.stack=(saved.stack||[]).filter(x=>x!=='splash'&&x!=='sos');show(saved.cur==='sos'?'home':saved.cur)}
 else show('splash');
 /* Phone back button / back gesture: move back inside the app instead of closing it.
