@@ -51,6 +51,7 @@
   --map-land:#1A1230; --map-road:#2B2046; --map-edge:#150E27; --map-bldg:#241A3D; --map-park:#17301F; --map-water:#13284A;
   --avl:78%; --splash:#1B0B42; --ring:rgba(176,140,255,.16); color-scheme:dark}
 
+[hidden]:not([hidden=until-found i]){display:none!important}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--stage);color:var(--ink);font-family:'Plus Jakarta Sans','Noto Sans Devanagari','Noto Sans Kannada',system-ui,sans-serif;
@@ -655,7 +656,7 @@ function applyLang(){document.documentElement.lang=S.lang;$$('[data-i]').forEach
 
 /* ---------- navigation ---------- */
 const TABS=['home','explore','safety','profile'],BARE=['splash'];
-function setBar(){requestAnimationFrame(()=>{const cs=getComputedStyle(document.documentElement);const c=(BARE.includes(S.cur)?cs.getPropertyValue('--splash'):cs.getPropertyValue('--bg')).trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)})}
+function setBar(){requestAnimationFrame(()=>{const cs=getComputedStyle(document.documentElement);const dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);const c=BARE.includes(S.cur)?cs.getPropertyValue('--splash').trim():(dark?'#130C22':'#6426C8');document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=c)})}
 function show(id){
   $$('.screen').forEach(s=>s.classList.remove('on'));
   const el=$('#s-'+id);el.classList.add('on');el.scrollTop=0;S.cur=id;
@@ -960,7 +961,7 @@ const A={
  'revoke-yes'(el){S.contacts=S.contacts.filter(x=>x.id!=el.dataset.id);closeSheet();renderContacts();toast('Access revoked','lock')},
  'hist'(el){const h=S.hist.find(x=>x.id==el.dataset.id);openSheet(`<div class="row"><div class="ico ${h.k==='sos'?'sos':'ok'}">${I(h.k==='sos'?'siren':'route')}</div><div class="grow"><h3>${h.t}</h3><div class="sub">${h.w}</div></div></div><div class="lbl">Timeline</div><div class="tl">${h.ev.map((e,i)=>`<div><i class="${i===h.ev.length-1?'ok':''}"></i><b>${e}</b></div>`).join('')}</div>`)},
  'nread'(el){const n=S.notifs.find(x=>x.id==el.dataset.id);if(n){n.u=false;renderNotifs()}},
- 'read-all'(){S.notifs.forEach(n=>n.u=false);renderNotifs();toast('All caught up','check')},
+ 'read-all'(){S.notifs.forEach(n=>n.u=false);renderNotifs();renderBadge();toast('All caught up','check')},
  'export'(){toast('Your data export is being prepared','share')},
  'delete-data'(){openSheet(`<div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center"><div class="ico sos" style="width:64px;height:64px;border-radius:50%">${I('trash')}</div><h3>Delete all your data?</h3><p class="sub" style="margin:0">This removes your profile, contacts and history. It cannot be undone. (Prototype: nothing is deleted.)</p></div><button class="btn red" data-act="del-yes">Delete</button><button class="btn ghost" data-act="close-sheet">Cancel</button>`)},
  'del-yes'(){closeSheet();toast('Prototype: nothing was deleted','trash')},
