@@ -1,0 +1,909 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SHEild 360</title>
+<meta name="claude:search" content="Clickable phone-style prototype of a women's personal safety app with an SOS button, live location sharing, journey planner with check-ins, trusted contacts, a safe places map, incident history, notifications and settings. Works in light and dark themes and in English, Hindi and Kannada. A college mini project demo with simulated data.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap">
+<style>
+/* Layout: slim product rail on the left, one phone-sized app on the right; on a phone the app fills the screen. */
+:root{
+  --stage:#EFE9FA; --bg:#FAF8FF; --surface:#FFFFFF; --surface2:#F4EEFF; --lav:#EDE3FF;
+  --primary:#6426C8; --on-primary:#FFFFFF; --ink:#1C1233; --muted:#6B6183; --line:#E5DCF4;
+  --sos:#EF3340; --ok:#16A36A; --warn:#D98A06; --blue:#2F6FE0;
+  --shadow:0 10px 30px rgba(100,38,200,.12); --shadow-sm:0 2px 8px rgba(60,20,120,.08);
+  --map-land:#F1EBFB; --map-road:#FFFFFF; --map-edge:#E3D9F5; --map-bldg:#E4DAF6; --map-park:#D7F0E1; --map-water:#CFE2FA;
+  --avl:36%; --splash:#3E1590; --ring:rgba(100,38,200,.14);
+}
+:root[data-theme="dark"]{
+  --stage:#0C0716; --bg:#130C22; --surface:#1E1533; --surface2:#271B42; --lav:#2F2152;
+  --primary:#B08CFF; --on-primary:#16092E; --ink:#F4EFFF; --muted:#AA9EC6; --line:#33264F;
+  --sos:#FF5463; --ok:#3DD598; --warn:#F2B14A; --blue:#7AA7FF;
+  --shadow:0 10px 30px rgba(0,0,0,.45); --shadow-sm:0 2px 8px rgba(0,0,0,.35);
+  --map-land:#1A1230; --map-road:#2B2046; --map-edge:#150E27; --map-bldg:#241A3D; --map-park:#17301F; --map-water:#13284A;
+  --avl:78%; --splash:#1B0B42; --ring:rgba(176,140,255,.16); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font-family:'Plus Jakarta Sans','Noto Sans Devanagari','Noto Sans Kannada',system-ui,sans-serif;
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+svg.i{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:10px}
+
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:56px;min-height:0}
+.rail{width:300px;flex:none;display:none;flex-direction:column;gap:18px;max-height:100%;overflow:auto;padding:4px}
+.rail h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.rail h1 span{color:var(--primary)}
+.rail p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.rail h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:6px}
+.jump button{padding:7px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.jump button:hover{border-color:var(--primary);color:var(--primary)}
+.rail .note{font-size:12px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.themebtn{align-self:flex-start;display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:13px}
+@media (min-width:980px){.rail{display:flex}}
+
+.phone{--ts:1;font-size:calc(14px * var(--ts));position:relative;width:min(390px,100%);height:min(820px,100%);background:var(--bg);border-radius:44px;overflow:hidden;
+  box-shadow:0 0 0 9px #1B1230,0 0 0 11px #3A2D5C,var(--shadow);isolation:isolate}
+@media (max-width:520px){.phone{border-radius:30px;box-shadow:var(--shadow)}}
+.statusbar{position:absolute;inset:0 0 auto 0;height:44px;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;font-weight:700;font-size:.92em;pointer-events:none;color:var(--ink)}
+.phone.bare .statusbar{color:#fff}
+.statusbar .r{display:flex;gap:6px;align-items:center}
+.statusbar svg.i{width:1.15em;height:1.15em}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:24px;border-radius:14px;background:#0C0716;z-index:7}
+@media (max-width:520px){.notch{display:none}}
+
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;background:var(--bg);scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:block;animation:in .3s ease both}
+.screen.has-tabs{padding-bottom:92px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hdr{position:sticky;top:0;z-index:5;background:var(--bg);padding:50px 18px 10px;display:flex;align-items:center;gap:10px;min-height:92px}
+.hdr h2{margin:0;font-size:1.35em;font-weight:800;letter-spacing:-.01em;flex:1;min-width:0}
+.iconbtn{width:40px;height:40px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;position:relative;flex:none;box-shadow:var(--shadow-sm)}
+.iconbtn .dot{position:absolute;top:7px;right:8px;min-width:16px;height:16px;border-radius:9px;background:var(--sos);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--surface)}
+.pad{padding:6px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow-sm)}
+.card.flat{box-shadow:none}
+.h3{margin:0;font-size:1.05em;font-weight:800}
+.sub{color:var(--muted);font-size:.92em;line-height:1.45}
+.row{display:flex;align-items:center;gap:12px}
+.row .grow{flex:1;min-width:0}
+.sp{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.82em;font-weight:700;background:var(--lav);color:var(--primary)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.sos{background:color-mix(in srgb,var(--sos) 15%,transparent);color:var(--sos)}
+.chip.mute{background:var(--surface2);color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border-radius:18px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:1em;box-shadow:0 8px 18px color-mix(in srgb,var(--primary) 30%,transparent);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--lav);color:var(--primary);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line)}
+.btn.red{background:var(--sos);color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--sos) 35%,transparent)}
+.btn.green{background:var(--ok);color:#06150E;box-shadow:none}
+.btn.sm{width:auto;padding:9px 14px;border-radius:14px;font-size:.9em}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;background:hsl(var(--h,270) 70% 55% / .2);color:hsl(var(--h,270) 55% var(--avl))}
+.av.sm{width:30px;height:30px;font-size:.8em}
+.stack{display:flex}.stack .av{border:2px solid var(--surface);margin-left:-9px}.stack .av:first-child{margin-left:0}
+.seg{display:flex;background:var(--surface2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 6px;border-radius:11px;font-weight:700;font-size:.9em;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--primary);box-shadow:var(--shadow-sm)}
+.tg{width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s}
+.tg[aria-checked="true"]{background:var(--ok)}
+.tg[aria-checked="true"]::after{transform:translateX(20px)}
+.list>*{padding:13px 0;border-top:1px solid var(--line)}.list>*:first-child{border-top:0}
+.ico{width:40px;height:40px;border-radius:13px;background:var(--lav);color:var(--primary);display:grid;place-items:center;flex:none}
+.ico.sos{background:color-mix(in srgb,var(--sos) 15%,transparent);color:var(--sos)}
+.ico.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.ico.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.ico.blue{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+.lbl{font-size:.74em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input,.field select,.field textarea{width:100%;padding:14px 15px;border-radius:15px;border:1.5px solid var(--line);background:var(--surface);outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.field.err input{border-color:var(--sos)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:78px;z-index:8;background:var(--surface);border-top:1px solid var(--line);display:none;padding:8px 12px 14px;gap:4px}
+.phone.tabs .tabbar{display:flex}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.78em;font-weight:700;color:var(--muted);border-radius:16px}
+.tabbar button.on{color:var(--primary);background:var(--lav)}
+.tabbar svg.i{width:1.5em;height:1.5em}
+.layer{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end}
+.layer.on{display:flex}
+.backdrop{position:absolute;inset:0;background:rgba(14,6,30,.55);animation:fade .2s}
+.sheet{position:relative;width:100%;max-height:88%;overflow:auto;background:var(--surface);border-radius:30px 30px 0 0;padding:12px 20px 26px;animation:up .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:14px}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);align-self:center;flex:none}
+.sheet h3{margin:0;font-size:1.25em;font-weight:800}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.toast{position:absolute;top:56px;left:16px;right:16px;z-index:40;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;font-weight:600;font-size:.95em;box-shadow:var(--shadow);transform:translateY(-200%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;display:flex;gap:10px;align-items:center}
+.toast.on{transform:none;opacity:1;visibility:visible}
+
+/* splash / onboarding */
+.bare-bg{background:var(--splash)!important}
+.splash{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:40px;position:relative;overflow:hidden}
+.splash .rings i{position:absolute;left:50%;top:44%;border:1.5px solid rgba(255,255,255,.18);border-radius:50%;transform:translate(-50%,-50%);animation:rg 3.2s infinite ease-out}
+.splash .rings i:nth-child(1){width:180px;height:180px}.splash .rings i:nth-child(2){width:300px;height:300px;animation-delay:.6s}.splash .rings i:nth-child(3){width:430px;height:430px;animation-delay:1.2s}
+@keyframes rg{0%{opacity:.9;transform:translate(-50%,-50%) scale(.7)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}
+.splash h1{margin:0;font-size:2.4em;font-weight:800;letter-spacing:-.02em;position:relative}
+.splash h1 span{color:#CBB2FF}
+.splash p{margin:0;opacity:.8;position:relative}
+.splash .logo{width:92px;height:104px;position:relative;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.loadbar{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;position:relative;margin-top:18px}
+.loadbar i{position:absolute;inset:0;background:#fff;transform-origin:left;animation:ld 2.3s linear both}
+@keyframes ld{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ob{min-height:100%;display:flex;flex-direction:column;padding:60px 24px 28px;gap:18px}
+.ob-track{flex:1;display:flex;overflow:hidden;min-height:0}
+.ob-slide{min-width:100%;display:flex;flex-direction:column;gap:18px;transition:transform .4s cubic-bezier(.3,.8,.3,1)}
+.ob-art{border-radius:30px;background:var(--lav);display:grid;place-items:center;aspect-ratio:1/.95;overflow:hidden}
+.ob-art svg{width:86%;height:86%}
+.ob h2{margin:0;font-size:1.9em;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:all .3s}.dots i.on{width:24px;background:var(--primary)}
+
+/* auth */
+.auth{padding:60px 22px 28px;display:flex;flex-direction:column;gap:16px}
+.auth .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.3em}
+.auth h2{margin:6px 0 0;font-size:1.9em;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.pw{position:relative}.pw button{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:700;font-size:.85em;color:var(--primary)}
+
+/* home */
+.hero-greet{display:flex;align-items:center;gap:12px;padding:50px 18px 6px}
+.hero-greet .t{flex:1;min-width:0}.hero-greet .t b{display:block;font-size:1.45em;font-weight:800;letter-spacing:-.02em}
+.control{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--lav),var(--surface2));border:1px solid var(--line);border-radius:24px;padding:16px}
+.control .shield{width:46px;height:52px;flex:none}
+.sosbox{display:grid;place-items:center;padding:18px 0 8px;position:relative}
+.sosbtn{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF6A74,var(--sos) 55%,#C91F2B);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 18px 40px color-mix(in srgb,var(--sos) 40%,transparent),inset 0 -8px 18px rgba(0,0,0,.18);position:relative;z-index:1;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.sosbtn b{font-size:3em;font-weight:800;letter-spacing:.02em;line-height:1}
+.sosbtn small{font-weight:700;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;opacity:.92}
+.sosbtn:active{transform:scale(.96)}
+.pulse{position:absolute;left:50%;top:50%;width:190px;height:190px;border-radius:50%;background:var(--sos);opacity:0;transform:translate(-50%,-50%);animation:pl 2.6s infinite ease-out}
+.pulse.b{animation-delay:1.3s}
+@keyframes pl{0%{opacity:.28;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+.hint{text-align:center;color:var(--muted);font-size:.85em;margin-top:6px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:.76em;text-align:center;line-height:1.2;box-shadow:var(--shadow-sm);min-width:0}
+.quick .ico{width:42px;height:42px}
+.jcard.active{background:linear-gradient(135deg,var(--primary),#8B54E8);color:#fff;border:0}
+.jcard.active .sub{color:rgba(255,255,255,.82)}
+.jcard.active .btn{background:#fff;color:#4B1BA0;box-shadow:none}
+.tip{background:var(--surface2);border:1px dashed color-mix(in srgb,var(--primary) 40%,transparent);border-radius:20px;padding:14px}
+.explain{display:none;margin-top:8px;padding:10px 12px;background:var(--surface);border-radius:12px;font-size:.88em;color:var(--muted);line-height:1.45}
+.explain.on{display:block}
+
+/* sos */
+.sosscr{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:70px 26px 34px;text-align:center;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--sos) 22%,var(--bg)),var(--bg) 70%)}
+.ringw{position:relative;width:210px;height:210px}
+.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringw .n{position:absolute;inset:0;display:grid;place-items:center;font-size:5em;font-weight:800;color:var(--sos)}
+.ringw circle{fill:none;stroke-width:12;stroke-linecap:round}
+.sosact .top{background:var(--sos);color:#fff;padding:52px 20px 18px;display:flex;gap:12px;align-items:center}
+.sosact .top b{font-size:1.25em;font-weight:800;display:block}
+.live{width:12px;height:12px;border-radius:50%;background:#fff;animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.tl{display:flex;flex-direction:column;gap:0}
+.tl>div{display:flex;gap:12px;position:relative;padding-bottom:14px;animation:in .35s both}
+.tl>div::before{content:"";position:absolute;left:6px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.tl>div:last-child::before{display:none}
+.tl i{width:14px;height:14px;border-radius:50%;background:var(--primary);flex:none;margin-top:3px;box-shadow:0 0 0 4px var(--lav)}
+.tl i.ok{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+.tl i.sos{background:var(--sos);box-shadow:0 0 0 4px color-mix(in srgb,var(--sos) 20%,transparent)}
+.tl small{color:var(--muted);display:block;font-size:.8em}
+
+/* map */
+.mapc{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--map-land)}
+.mapc svg.map{display:block;width:100%;height:auto}
+.mapc .ov{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
+.glass{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-weight:700;font-size:.82em;display:inline-flex;gap:6px;align-items:center}
+.pin{cursor:pointer}
+.pin circle{transition:r .15s}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meta>div{background:var(--surface2);border-radius:16px;padding:10px 12px}
+.meta b{display:block;font-size:1.15em;font-weight:800}
+.meta span{font-size:.76em;color:var(--muted);font-weight:600}
+.guardian{background:color-mix(in srgb,var(--blue) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);border-radius:16px;padding:10px 14px;display:none;gap:10px;align-items:center;font-weight:700;font-size:.9em}
+.guardian.on{display:flex}
+.route{display:flex;flex-direction:column;gap:10px;text-align:left;border:2px solid var(--line);border-radius:20px;padding:14px;background:var(--surface);width:100%}
+.route.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 6%,var(--surface))}
+.bars{display:inline-flex;gap:2px;vertical-align:middle}.bars i{width:6px;height:12px;border-radius:2px;background:var(--line)}.bars i.f{background:var(--primary)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filters button{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:.88em;flex:none}
+.filters button.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.bubble{padding:12px 14px;border-radius:18px 18px 18px 6px;background:var(--surface2);line-height:1.5;font-size:.93em}
+.bubble.me{background:var(--primary);color:var(--on-primary);border-radius:18px 18px 6px 18px;align-self:flex-end;max-width:85%}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+.tick{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:transparent}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tick svg.i{width:14px;height:14px;stroke-width:3}
+.unread{width:9px;height:9px;border-radius:50%;background:var(--primary);flex:none}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.phone.hc{--line:#8D82A8;--muted:var(--ink)}
+.phone.hc .card{border-width:2px}
+.phone.rm *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.phone *{animation:none!important;transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="logo" viewBox="0 0 64 72"><path d="M32 4l24 9v20c0 16-10.500 28-24 35C18.500 61 8 49 8 33V13z" fill="#EDE3FF"/><path d="M32 12l17 6.400V33c0 11.200-7 19.600-17 25C22 52.600 15 44.200 15 33V18.400z" fill="#6426C8"/><path d="M23 33l6.500 6.500L42 26" stroke="#fff" stroke-width="4.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.200 8.300-8 9.500C7.200 20.300 4 16.500 4 12V6l8-3z"/></symbol>
+<symbol id="shield-check" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.200 8.300-8 9.500C7.200 20.300 4 16.500 4 12V6l8-3z"/><path d="M8.500 12l2.500 2.500 4.500-4.500"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1112 0c0 5 2 6.500 2 6.500H4S6 14 6 9z"/><path d="M10 19a2 2 0 004 0"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11.500A7 7 0 005 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-5.500 6-5.500s6 2.200 6 5.500"/><circle cx="17" cy="9" r="2.500"/><path d="M17 14.500c2.400 0 4 1.700 4 4.500"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1v-9z"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6.500 8-6.500s8 2.500 8 6.500"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 000-6H9a3 3 0 010-6h6.500"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+<symbol id="siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0110 0v6M5 18h14M4 21h16M12 3v2M4.500 7L6 8M19.500 7L18 8"/></symbol>
+<symbol id="battery" viewBox="0 0 24 24"><rect x="2" y="8" width="18" height="9" rx="2"/><path d="M22 11v3"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5.500 12.500a10 10 0 0113 0M9 16a5 5 0 016 0"/><path d="M12 19.500v.01"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="chev-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="chev-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="pill" viewBox="0 0 24 24"><path d="M10.500 20.500a4.900 4.900 0 01-7-7l10-10a4.900 4.900 0 017 7z"/><path d="M8.500 8.500l7 7"/></symbol>
+<symbol id="store" viewBox="0 0 24 24"><path d="M4 9l1.500-5h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 005.300 0 2.700 2.700 0 005.400 0A2.700 2.700 0 0020 9M10 20v-6h4v6"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.400 2.600L3 8M3 3v5h5M12 8v4l3 2"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4zM12 10v4M12 17.500v.01"/></symbol>
+<symbol id="nav" viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4 7-17z"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800L12 3zM19 17l.7 1.800L21.500 19.500l-1.800.7L19 22l-.7-1.800-1.800-.7 1.800-.7z"/></symbol>
+<symbol id="type" viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></symbol>
+<symbol id="contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor"/></symbol>
+<symbol id="finger" viewBox="0 0 24 24"><path d="M6 11a6 6 0 0112 0v2M9 20c0-3 0-6 3-6s3 3 3 6M4 14c0 3 .5 5 1.500 7M19.500 15c0 2-.4 4-1 5.500M12 11v3"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.500-6.500z"/></symbol>
+</defs></svg>
+
+<div class="stage">
+  <aside class="rail">
+    <div class="row" style="gap:12px"><svg width="40" height="45" viewBox="0 0 64 72"><use href="#logo"/></svg><span class="lbl" style="letter-spacing:.14em">Mini project demo</span></div>
+    <h1>SHEild <span>360</span></h1>
+    <p>A women's personal safety companion. SOS, live location, journey check-ins, trusted contacts and safe places in one app.</p>
+    <div><h4>Jump to a screen</h4><div class="jump" id="jump"></div></div>
+    <button class="themebtn" data-act="theme"><svg class="i"><use href="#moon"/></svg><span id="themeLabel">Switch theme</span></button>
+    <div class="note"><b>Prototype with sample data.</b> No alert is sent and no call is placed. In a real emergency, dial 112.</div>
+  </aside>
+
+  <main class="phone" id="phone">
+    <div class="notch"></div>
+    <div class="statusbar"><span id="clock">19:51</span><span class="r"><svg class="i"><use href="#wifi"/></svg><span id="batpct">78%</span><svg class="i"><use href="#battery"/></svg></span></div>
+
+    <!-- SPLASH -->
+    <section class="screen bare-bg" id="s-splash">
+      <div class="splash"><div class="rings"><i></i><i></i><i></i></div>
+        <svg class="logo"><use href="#logo"/></svg>
+        <h1>SHEild <span>360</span></h1><p>Your Safety, Our Priority.</p>
+        <div class="loadbar"><i></i></div>
+      </div>
+    </section>
+
+    <!-- ONBOARDING -->
+    <section class="screen" id="s-onboard">
+      <div class="ob">
+        <div class="sp"><span class="lbl" id="obStep">1 / 3</span><button class="chip mute" data-act="ob-skip">Skip</button></div>
+        <div class="ob-track" id="obTrack">
+          <div class="ob-slide"><div class="ob-art"><svg viewBox="0 0 200 190"><circle cx="100" cy="95" r="82" fill="none" stroke="#6426C8" stroke-opacity=".12" stroke-width="2"/><circle cx="100" cy="95" r="62" fill="#EF3340" fill-opacity=".12"/><circle cx="100" cy="95" r="42" fill="#EF3340"/><text x="100" y="105" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="28" fill="#fff">SOS</text></svg></div>
+            <h2>One tap reaches the people who matter.</h2><p class="sub">Send your location to your trusted contacts and keep 112 one tap away, with a countdown that protects against accidental alerts.</p></div>
+          <div class="ob-slide"><div class="ob-art"><svg viewBox="0 0 200 190"><rect x="10" y="10" width="180" height="170" rx="22" fill="#fff" fill-opacity=".55"/><path d="M30 160 L30 110 L80 110 L80 60 L130 60 L130 34 L170 34" fill="none" stroke="#6426C8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="160" r="9" fill="#16A36A"/><path d="M170 18c-8 0-14 6-14 14 0 10 14 24 14 24s14-14 14-24c0-8-6-14-14-14z" fill="#EF3340"/><circle cx="170" cy="32" r="5" fill="#fff"/></svg></div>
+            <h2>Share your journey, not just your location.</h2><p class="sub">Start a trip, pick a route, and trusted contacts follow along with check-ins and a safe arrival message.</p></div>
+          <div class="ob-slide"><div class="ob-art"><svg viewBox="0 0 200 190"><g stroke="#6426C8" stroke-opacity=".35" stroke-width="3"><path d="M100 95L45 50M100 95L160 55M100 95L50 145M100 95L155 140"/></g><circle cx="100" cy="95" r="24" fill="#6426C8"/><circle cx="45" cy="50" r="16" fill="#EDE3FF" stroke="#6426C8" stroke-width="3"/><circle cx="160" cy="55" r="16" fill="#EDE3FF" stroke="#6426C8" stroke-width="3"/><circle cx="50" cy="145" r="16" fill="#EDE3FF" stroke="#6426C8" stroke-width="3"/><circle cx="155" cy="140" r="16" fill="#EDE3FF" stroke="#6426C8" stroke-width="3"/><path d="M92 95l6 6 11-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h2>You choose who sees what, and for how long.</h2><p class="sub">Links expire on their own, access can be revoked at any time, and nothing is shared without your permission.</p></div>
+        </div>
+        <div class="sp"><div class="dots" id="obDots"><i class="on"></i><i></i><i></i></div><button class="btn sm" id="obNext" data-act="ob-next">Next</button></div>
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section class="screen" id="s-auth">
+      <div class="auth">
+        <div class="brand"><svg width="34" height="38" viewBox="0 0 64 72"><use href="#logo"/></svg>SHEild 360</div>
+        <h2 id="authTitle">Welcome back</h2>
+        <p class="sub" id="authSub">Log in to open your safety network.</p>
+        <div class="seg" id="authSeg"><button class="on" data-act="auth-tab" data-val="login">Log in</button><button data-act="auth-tab" data-val="register">Register</button></div>
+        <div class="field" id="fName" hidden><label class="lbl" for="inName">Full name</label><input id="inName" autocomplete="off" placeholder="Ananya Rao"></div>
+        <div class="field"><label class="lbl" for="inUser">Phone or email</label><input id="inUser" autocomplete="off" value="ananya@college.edu" placeholder="you@college.edu"></div>
+        <div class="field"><label class="lbl" for="inPw">Password</label><div class="pw"><input id="inPw" type="password" value="sheild360" autocomplete="off"><button data-act="show-pw" id="pwBtn">Show</button></div></div>
+        <button class="btn" id="authGo" data-act="auth-submit">Log in</button>
+        <button class="btn sec" data-act="auth-bio"><svg class="i"><use href="#finger"/></svg>Use fingerprint</button>
+        <p class="sub" style="text-align:center;margin:0">Your data is encrypted in transit and at rest.</p>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section class="screen" id="s-setup">
+      <div class="hdr"><h2>Set up your safety net</h2></div>
+      <div class="pad">
+        <p class="sub" style="margin:0">Three quick steps and you are ready.</p>
+        <div class="card"><div class="row"><div class="ico"><svg class="i"><use href="#pin"/></svg></div><div class="grow"><div class="h3">Location access</div><div class="sub">Needed to share where you are.</div></div><button class="btn sm" id="stLoc" data-act="st-loc">Allow</button></div></div>
+        <div class="card"><div class="row"><div class="ico"><svg class="i"><use href="#bell"/></svg></div><div class="grow"><div class="h3">Notifications</div><div class="sub">Check-in prompts and alerts.</div></div><button class="btn sm" id="stNot" data-act="st-not">Allow</button></div></div>
+        <div class="card"><div class="row" style="margin-bottom:12px"><div class="ico"><svg class="i"><use href="#users"/></svg></div><div class="grow"><div class="h3">First trusted contact</div><div class="sub">Someone who gets your alerts.</div></div></div>
+          <div class="field" style="margin-bottom:10px"><input id="stCName" value="Mom" aria-label="Contact name"></div><div class="field" style="margin-bottom:12px"><input id="stCPhone" value="+91 98450 00001" aria-label="Contact phone"></div>
+          <button class="btn sec" id="stCon" data-act="st-con">Add contact</button></div>
+        <button class="btn" data-act="st-finish">Finish setup</button>
+      </div>
+    </section>
+
+    <!-- HOME -->
+    <section class="screen has-tabs" id="s-home" data-tab="home">
+      <div class="hero-greet">
+        <button class="av" data-go="profile" style="--h:270" aria-label="Profile">A</button>
+        <div class="t"><span class="sub"><span data-i="greet">Good evening</span>,</span><b>Ananya</b></div>
+        <button class="iconbtn" data-go="notifs" aria-label="Notifications"><svg class="i"><use href="#bell"/></svg><span class="dot" id="nBadge">3</span></button>
+      </div>
+      <div class="pad">
+        <div class="control"><svg class="shield" viewBox="0 0 64 72"><use href="#logo"/></svg><div class="grow"><div class="h3" data-i="incontrol">You're in control.</div><div class="sub" data-i="configured">Your emergency network is configured.</div><div class="row" style="margin-top:8px"><div class="stack" id="homeStack"></div><span class="chip ok" id="homeReady">3 ready</span></div></div></div>
+        <div>
+          <div class="sosbox"><span class="pulse"></span><span class="pulse b"></span>
+            <button class="sosbtn" id="sosBtn" aria-label="SOS, tap for help"><b>SOS</b><small data-i="tap">Tap for help</small></button></div>
+          <div class="hint" data-i="hold">Press and hold for a silent SOS</div>
+        </div>
+        <div class="quick">
+          <button data-go="track"><span class="ico"><svg class="i"><use href="#pin"/></svg></span><span data-i="liveloc">Live Location</span></button>
+          <button data-go="contacts"><span class="ico"><svg class="i"><use href="#users"/></svg></span><span data-i="trusted">Trusted Contacts</span></button>
+          <button data-go="journey"><span class="ico"><svg class="i"><use href="#route"/></svg></span><span data-i="myjourney">My Journey</span></button>
+          <button data-go="places"><span class="ico"><svg class="i"><use href="#shield-check"/></svg></span><span data-i="places">Safe Places</span></button>
+        </div>
+        <div class="card jcard" id="jCard"></div>
+        <div class="tip"><div class="row"><div class="ico"><svg class="i"><use href="#spark"/></svg></div><div class="grow"><div class="lbl">SHEild Intelligence</div><div style="font-weight:700;margin-top:2px">Late evening? Prefer the lit main road tonight.</div></div></div>
+          <button class="chip" style="margin-top:10px" data-act="why">Why this?</button><div class="explain" id="why">Based on street lighting data and open shops along your usual route home. This is a suggestion, not a guarantee of safety.</div></div>
+        <button class="btn red" data-act="call112" style="box-shadow:none"><svg class="i"><use href="#phone"/></svg>Emergency assistance · 112</button>
+      </div>
+    </section>
+
+    <!-- EXPLORE -->
+    <section class="screen has-tabs" id="s-explore" data-tab="explore">
+      <div class="hdr"><h2>Explore</h2></div>
+      <div class="pad">
+        <div class="quick" style="grid-template-columns:repeat(2,1fr)" id="exGrid"></div>
+        <div class="card"><div class="row" style="margin-bottom:10px"><div class="ico"><svg class="i"><use href="#spark"/></svg></div><div class="grow"><div class="h3">SHEild Intelligence</div><div class="sub">Suggestions you can check. It never decides if you are in danger.</div></div></div>
+          <div class="chat" id="chat"><div class="bubble">Hi Ananya. Ask me about routes, nearby help or what to do if you feel unsafe.</div></div>
+          <div class="filters" style="margin:10px 0"><button data-act="ai-chip" data-q="I feel unsafe">I feel unsafe</button><button data-act="ai-chip" data-q="Nearest help">Nearest help</button><button data-act="ai-chip" data-q="Safest way home">Safest way home</button></div>
+          <div class="row"><div class="field grow"><input id="aiIn" placeholder="Ask something" aria-label="Ask SHEild Intelligence"></div><button class="iconbtn" data-act="ai-send" aria-label="Send"><svg class="i"><use href="#send"/></svg></button></div></div>
+      </div>
+    </section>
+
+    <!-- SAFETY -->
+    <section class="screen has-tabs" id="s-safety" data-tab="safety">
+      <div class="hdr"><h2>Safety</h2></div>
+      <div class="pad">
+        <div class="card"><div class="sp" style="margin-bottom:6px"><div class="h3">Readiness check</div><span class="chip ok" id="rdyChip">4 of 5</span></div><div class="list" id="ready"></div></div>
+        <div class="card"><div class="h3" style="margin-bottom:10px">SOS settings</div>
+          <div class="lbl" style="margin-bottom:6px">Countdown before sending</div>
+          <div class="seg" id="cdSeg"><button data-act="countdown" data-val="3">3 s</button><button data-act="countdown" data-val="5" class="on">5 s</button><button data-act="countdown" data-val="10">10 s</button></div>
+          <div class="list" style="margin-top:6px">
+            <div class="sp"><div><b>Silent SOS</b><div class="sub">No sound or vibration on screen</div></div><button class="tg" role="switch" aria-checked="false" data-set="silent" aria-label="Silent SOS"></button></div>
+            <div class="sp"><div><b>Shake to trigger</b><div class="sub">Shake the phone 3 times</div></div><button class="tg" role="switch" aria-checked="true" data-set="shake" aria-label="Shake to trigger"></button></div>
+            <div class="sp"><div><b>Low battery alert</b><div class="sub">Warn contacts below 10%</div></div><button class="tg" role="switch" aria-checked="true" data-set="lowbat" aria-label="Low battery alert"></button></div>
+          </div></div>
+        <div class="card"><div class="h3" style="margin-bottom:6px">Emergency numbers</div><div class="list" id="nums"></div></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen has-tabs" id="s-profile" data-tab="profile">
+      <div class="hdr"><h2>Profile</h2></div>
+      <div class="pad">
+        <div class="card row"><div class="av" style="--h:270;width:60px;height:60px;font-size:1.4em">A</div><div class="grow"><div class="h3">Ananya Rao</div><div class="sub">ananya@college.edu</div></div><span class="chip ok">Verified</span></div>
+        <div class="card"><div class="h3" style="margin-bottom:4px">Emergency profile</div><div class="sub" style="margin-bottom:12px">Optional. Shown to trusted contacts during an active emergency.</div>
+          <div class="field" style="margin-bottom:10px"><label class="lbl" for="pBlood">Blood group</label><select id="pBlood"><option>A+</option><option>A-</option><option selected>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="field" style="margin-bottom:10px"><label class="lbl" for="pNote">Medical notes</label><textarea id="pNote" rows="2">No known allergies.</textarea></div>
+          <div class="field" style="margin-bottom:12px"><label class="lbl" for="pHome">Home area</label><input id="pHome" value="Jayanagar, Bengaluru"></div>
+          <button class="btn" data-act="save-profile">Save profile</button></div>
+        <div class="card"><div class="list">
+          <button class="row" style="width:100%;text-align:left" data-go="history"><div class="ico"><svg class="i"><use href="#history"/></svg></div><b class="grow">Incident history</b><svg class="i"><use href="#chev-r"/></svg></button>
+          <button class="row" style="width:100%;text-align:left" data-go="privacy"><div class="ico"><svg class="i"><use href="#lock"/></svg></div><b class="grow">Privacy and security</b><svg class="i"><use href="#chev-r"/></svg></button>
+          <button class="row" style="width:100%;text-align:left" data-go="lang"><div class="ico"><svg class="i"><use href="#globe"/></svg></div><b class="grow">Language and accessibility</b><svg class="i"><use href="#chev-r"/></svg></button>
+          <button class="row" style="width:100%;text-align:left" data-act="logout"><div class="ico sos"><svg class="i"><use href="#out"/></svg></div><b class="grow" style="color:var(--sos)">Log out</b></button>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- SOS -->
+    <section class="screen" id="s-sos">
+      <div id="sosCount" class="sosscr">
+        <span class="chip sos">Emergency alert</span>
+        <div class="ringw"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="98" stroke="var(--line)"/><circle id="ringArc" cx="110" cy="110" r="98" stroke="var(--sos)" stroke-dasharray="616" stroke-dashoffset="0"/></svg><div class="n" id="cdNum">5</div></div>
+        <div><div class="h3" style="font-size:1.4em">Sending your SOS</div><p class="sub" id="cdSub" style="margin:6px 0 0">Your trusted contacts will get your live location.</p></div>
+        <div style="width:100%;display:flex;flex-direction:column;gap:10px"><button class="btn red" data-act="sos-now">Send now</button><button class="btn ghost" data-act="sos-cancel">Cancel, I'm fine</button></div>
+      </div>
+      <div id="sosLive" class="sosact" hidden>
+        <div class="top"><span class="live"></span><div><b>Emergency active</b><span style="opacity:.9;font-size:.9em" id="incId">Incident #SH-0187</span></div></div>
+        <div class="pad" style="padding-top:16px">
+          <div class="row" style="gap:10px"><button class="btn red" data-act="call112"><svg class="i"><use href="#phone"/></svg>Call 112</button><button class="btn sec" data-act="share-link"><svg class="i"><use href="#share"/></svg>Share link</button></div>
+          <div class="card"><div class="lbl" style="margin-bottom:8px">Contacts alerted</div><div class="list" id="alertList"></div></div>
+          <div class="card"><div class="sp"><div class="row"><div class="ico"><svg class="i"><use href="#mic"/></svg></div><div><b>Record audio</b><div class="sub">Only with your consent</div></div></div><button class="tg" role="switch" aria-checked="false" data-act="audio" id="audioTg" aria-label="Record audio"></button></div></div>
+          <div class="card"><div class="lbl" style="margin-bottom:10px">Emergency timeline</div><div class="tl" id="incTl"></div></div>
+          <button class="btn green" data-act="resolve"><svg class="i"><use href="#check"/></svg>I'm safe, resolve incident</button>
+          <p class="sub" style="text-align:center;margin:0">Prototype: delivery is simulated.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACK -->
+    <section class="screen" id="s-track">
+      <div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2>Live tracking</h2><span class="chip ok" id="trkState">Sharing</span></div>
+      <div class="pad">
+        <div class="seg" id="viewSeg"><button class="on" data-act="view" data-val="me">My view</button><button data-act="view" data-val="guardian">Guardian view</button></div>
+        <div class="guardian" id="gBanner"><svg class="i"><use href="#eye"/></svg><span id="gTxt">Watching Ananya's journey as Mom</span></div>
+        <div class="mapc" id="trkMap"></div>
+        <div class="meta"><div><b id="mEta">18 min</b><span>Arrival</span></div><div><b id="mBat">78%</b><span>Battery</span></div><div><b id="mNet">Online</b><span id="mUpd">Updated now</span></div></div>
+        <div class="card"><div class="sp" style="margin-bottom:10px"><div class="h3">Tracking link</div><span class="chip warn" id="expChip">Expires in 2 h</span></div>
+          <div class="seg" id="expSeg"><button data-act="expiry" data-val="30 min">30 min</button><button data-act="expiry" data-val="1 h">1 h</button><button class="on" data-act="expiry" data-val="2 h">2 h</button></div>
+          <div class="row" style="margin-top:12px"><div class="field grow"><input readonly value="sheild.app/t/ananya-9f3k" id="linkIn" aria-label="Tracking link"></div><button class="iconbtn" data-act="copy-link" aria-label="Copy link"><svg class="i"><use href="#copy"/></svg></button></div>
+          <button class="btn ghost" style="margin-top:12px" data-act="stop-share">Stop sharing</button></div>
+        <div class="card"><div class="h3" style="margin-bottom:4px">Safety simulations</div><div class="sub" style="margin-bottom:12px">Try how SHEild 360 reacts.</div>
+          <div class="filters" style="flex-wrap:wrap;overflow:visible"><button data-act="sim-dev">Route deviation</button><button data-act="sim-bat">Low battery</button><button data-act="sim-off" id="offBtn">Go offline</button><button data-act="sim-arrive">Arrive safely</button></div></div>
+      </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section class="screen" id="s-journey">
+      <div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2 data-i="myjourney">My Journey</h2></div>
+      <div class="pad">
+        <div class="card"><div class="row" style="gap:10px"><div style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="width:10px;height:10px;border-radius:50%;background:var(--ok)"></span><span style="width:2px;height:22px;background:var(--line)"></span><svg class="i" style="color:var(--sos)"><use href="#pin"/></svg></div>
+          <div class="grow"><div style="font-weight:700;margin-bottom:12px">Current location</div><div style="font-weight:700" id="destName">Home, Jayanagar</div></div></div>
+          <div class="filters" style="margin-top:12px" id="destChips"><button class="on" data-act="dest" data-val="Home, Jayanagar">Home</button><button data-act="dest" data-val="Library, South End">Library</button><button data-act="dest" data-val="Priya's PG, BTM Layout">Priya's PG</button></div></div>
+        <div><div class="sp" style="margin-bottom:8px"><span class="lbl">Route options</span><span class="chip"><svg class="i" style="width:1em;height:1em"><use href="#spark"/></svg>SHEild Intelligence</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px" id="routes"></div>
+          <p class="sub" style="margin:10px 0 0">Suggestions are based on lighting, open places and verified help points. No route is guaranteed safe.</p></div>
+        <div class="card"><div class="lbl" style="margin-bottom:8px">Check-in timer</div><div class="seg" id="ciSeg"><button data-act="checkin" data-val="0">Off</button><button data-act="checkin" data-val="15" class="on">15 min</button><button data-act="checkin" data-val="30">30 min</button></div>
+          <div class="sub" style="margin-top:8px">Prototype speeds this up so you can see a check-in in about 25 seconds.</div></div>
+        <div class="card"><div class="lbl" style="margin-bottom:8px">Share with</div><div class="list" id="shareWith"></div></div>
+        <button class="btn" data-act="j-start"><svg class="i"><use href="#nav"/></svg>Start journey</button>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="screen" id="s-contacts">
+      <div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2 data-i="trusted">Trusted Contacts</h2><button class="iconbtn" data-act="add-open" aria-label="Add contact"><svg class="i"><use href="#plus"/></svg></button></div>
+      <div class="pad"><p class="sub" style="margin:0">Alerts go to contacts in this order. Use the arrows to change priority.</p><div id="cList" style="display:flex;flex-direction:column;gap:10px"></div></div>
+    </section>
+
+    <!-- PLACES -->
+    <section class="screen" id="s-places">
+      <div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2 data-i="places">Safe Places</h2></div>
+      <div class="pad">
+        <div class="filters" id="pFilters"></div>
+        <div class="mapc" id="plMap"></div>
+        <div id="pList" style="display:flex;flex-direction:column;gap:10px"></div>
+        <p class="sub" style="margin:0">Sample locations for the prototype. Spot a mistake? Open a place and report it.</p>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="screen" id="s-history"><div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2>Incident history</h2></div><div class="pad" id="hList"></div></section>
+    <!-- NOTIFS -->
+    <section class="screen" id="s-notifs"><div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2>Notifications</h2><button class="chip" data-act="read-all">Mark all read</button></div><div class="pad"><div class="card"><div class="list" id="nList"></div></div></div></section>
+
+    <!-- PRIVACY -->
+    <section class="screen" id="s-privacy">
+      <div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2>Privacy and security</h2></div>
+      <div class="pad">
+        <div class="card"><div class="list" id="pvList"></div></div>
+        <button class="btn sec" data-act="export">Export my data</button>
+        <button class="btn ghost" style="color:var(--sos)" data-act="delete-data">Delete my data</button>
+      </div>
+    </section>
+
+    <!-- LANG -->
+    <section class="screen" id="s-lang">
+      <div class="hdr"><button class="iconbtn" data-back aria-label="Back"><svg class="i"><use href="#chev-l"/></svg></button><h2>Language and accessibility</h2></div>
+      <div class="pad">
+        <div class="card"><div class="lbl" style="margin-bottom:8px">Language</div><div class="seg" id="lgSeg"><button class="on" data-act="lang" data-val="en">English</button><button data-act="lang" data-val="hi">हिन्दी</button><button data-act="lang" data-val="kn">ಕನ್ನಡ</button></div></div>
+        <div class="card"><div class="lbl" style="margin-bottom:8px">Theme</div><div class="seg" id="thSeg"><button data-act="theme-set" data-val="light" class="on">Light</button><button data-act="theme-set" data-val="dark">Dark</button></div></div>
+        <div class="card"><div class="sp" style="margin-bottom:8px"><span class="lbl">Text size</span><span class="chip" id="tsVal">100%</span></div><input type="range" id="tsRange" min="90" max="125" step="5" value="100" aria-label="Text size"></div>
+        <div class="card"><div class="list">
+          <div class="sp"><div><b>High contrast</b><div class="sub">Stronger borders and text</div></div><button class="tg" role="switch" aria-checked="false" data-set="contrast" aria-label="High contrast"></button></div>
+          <div class="sp"><div><b>Reduce motion</b><div class="sub">Fewer animations</div></div><button class="tg" role="switch" aria-checked="false" data-set="reduce" aria-label="Reduce motion"></button></div>
+          <div class="sp"><div><b>Haptic feedback</b><div class="sub">Vibrate on SOS and check-ins</div></div><button class="tg" role="switch" aria-checked="true" data-set="haptics" aria-label="Haptic feedback"></button></div>
+        </div></div>
+      </div>
+    </section>
+
+    <nav class="tabbar" id="tabbar">
+      <button data-tab="home" class="on"><svg class="i"><use href="#home"/></svg><span data-i="t_home">Home</span></button>
+      <button data-tab="explore"><svg class="i"><use href="#compass"/></svg><span data-i="t_explore">Explore</span></button>
+      <button data-tab="safety"><svg class="i"><use href="#shield-check"/></svg><span data-i="t_safety">Safety</span></button>
+      <button data-tab="profile"><svg class="i"><use href="#user"/></svg><span data-i="t_profile">Profile</span></button>
+    </nav>
+    <div class="layer" id="layer"><div class="backdrop" data-act="close-sheet"></div><div class="sheet" id="sheet"></div></div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const I=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+const T={
+ en:{greet:'Good evening',incontrol:"You're in control.",configured:'Your emergency network is configured.',tap:'Tap for help',hold:'Press and hold for a silent SOS',liveloc:'Live Location',trusted:'Trusted Contacts',myjourney:'My Journey',places:'Safe Places',t_home:'Home',t_explore:'Explore',t_safety:'Safety',t_profile:'Profile',jstatus:'Journey status',nojourney:'No active journey',nojsub:'Start a journey to share your location.',startj:'Start a journey'},
+ hi:{greet:'शुभ संध्या',incontrol:'नियंत्रण आपके हाथ में है।',configured:'आपका आपातकालीन नेटवर्क तैयार है।',tap:'मदद के लिए दबाएँ',hold:'साइलेंट SOS के लिए दबाकर रखें',liveloc:'लाइव लोकेशन',trusted:'विश्वसनीय संपर्क',myjourney:'मेरी यात्रा',places:'सुरक्षित स्थान',t_home:'होम',t_explore:'खोजें',t_safety:'सुरक्षा',t_profile:'प्रोफ़ाइल',jstatus:'यात्रा की स्थिति',nojourney:'कोई सक्रिय यात्रा नहीं',nojsub:'अपनी लोकेशन साझा करने के लिए यात्रा शुरू करें।',startj:'यात्रा शुरू करें'},
+ kn:{greet:'ಶುಭ ಸಂಜೆ',incontrol:'ನಿಯಂತ್ರಣ ನಿಮ್ಮ ಕೈಯಲ್ಲಿದೆ.',configured:'ನಿಮ್ಮ ತುರ್ತು ಜಾಲ ಸಿದ್ಧವಾಗಿದೆ.',tap:'ಸಹಾಯಕ್ಕಾಗಿ ಒತ್ತಿ',hold:'ಮೌನ SOS ಗಾಗಿ ಒತ್ತಿ ಹಿಡಿಯಿರಿ',liveloc:'ಲೈವ್ ಸ್ಥಳ',trusted:'ವಿಶ್ವಾಸಾರ್ಹ ಸಂಪರ್ಕಗಳು',myjourney:'ನನ್ನ ಪ್ರಯಾಣ',places:'ಸುರಕ್ಷಿತ ಸ್ಥಳಗಳು',t_home:'ಮುಖಪುಟ',t_explore:'ಅನ್ವೇಷಿಸಿ',t_safety:'ಸುರಕ್ಷತೆ',t_profile:'ಪ್ರೊಫೈಲ್',jstatus:'ಪ್ರಯಾಣದ ಸ್ಥಿತಿ',nojourney:'ಸಕ್ರಿಯ ಪ್ರಯಾಣವಿಲ್ಲ',nojsub:'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ಪ್ರಯಾಣ ಆರಂಭಿಸಿ.',startj:'ಪ್ರಯಾಣ ಆರಂಭಿಸಿ'}
+};
+const S={lang:'en',theme:'light',cur:'splash',stack:[],battery:78,online:true,view:'me',expiry:'2 h',
+ set:{countdown:5,silent:false,shake:true,lowbat:true,audio:false,contrast:false,reduce:false,haptics:true,ts:100,
+  loc:true,expire:true,bio:true,anon:false,hide:false},
+ locOK:false,notOK:false,
+ contacts:[{id:1,name:'Mom',rel:'Mother',phone:'+91 98450 00001',st:'active',guardian:true,h:320,share:true},{id:2,name:'Rohan',rel:'Brother',phone:'+91 98450 00002',st:'active',guardian:true,h:260,share:true},{id:3,name:'Priya',rel:'Roommate',phone:'+91 98450 00003',st:'active',guardian:false,h:170,share:false},{id:4,name:'Dad',rel:'Father',phone:'+91 98450 00004',st:'invited',guardian:false,h:30,share:false}],
+ notifs:[{id:1,ic:'ok',i:'check',t:'Test alert delivered to Rohan',w:'2 h ago',u:true},{id:2,ic:'',i:'users',t:'Priya accepted your invite',w:'Yesterday',u:true},{id:3,ic:'ok',i:'shield-check',t:'Safe arrival sent to Mom',w:'Yesterday',u:true},{id:4,ic:'warn',i:'battery',t:'Tip: keep battery above 20% on late journeys',w:'Mon',u:false}],
+ hist:[{id:1,t:'Journey: College to Home',k:'journey',w:'Yesterday, 6:42 PM',st:'Completed',ev:['Journey started with 2 contacts','Check-in confirmed at 6:57 PM','Arrived home. Safe arrival sent to Mom']},{id:2,t:'SOS drill',k:'sos',w:'Mon, 11:05 AM',st:'Resolved',ev:['SOS triggered','Location captured','3 contacts alerted','Resolved by you after 1 min']}],
+ journey:null,route:0,dest:'Home, Jayanagar',ci:15,inc:null,filter:'all',place:null,
+ timers:{}};
+const ROUTES=[
+ {n:'Main Road via 9th Cross',time:'18 min',dist:'1.4 km',light:5,open:9,help:3,rec:true,why:'Well lit for most of the way, with nine open shops and three verified help points close by.'},
+ {n:'Park Lane shortcut',time:'14 min',dist:'1.1 km',light:3,open:4,help:1,why:'Shorter, but lighting is patchy near the park and fewer places are open after 8 PM.'},
+ {n:'Back lanes',time:'12 min',dist:'0.9 km',light:2,open:2,help:0,why:'Fastest, with the least lighting and no verified help points along the way.'}];
+const PL=[
+ {id:1,t:'police',n:'Jayanagar Police Station',x:140,y:150,d:'0.6 km',o:'Open 24 hours',ph:'080 0000 0100',v:true},
+ {id:2,t:'hospital',n:'Sri Lakshmi Hospital',x:220,y:230,d:'0.4 km',o:'Emergency 24 hours',ph:'080 0000 0200',v:true},
+ {id:3,t:'pharmacy',n:'MedPlus Pharmacy',x:60,y:150,d:'0.9 km',o:'Open until 11 PM',ph:'080 0000 0300',v:true},
+ {id:4,t:'assist',n:"Women's Help Desk, Metro",x:140,y:310,d:'0.8 km',o:'6 AM to 10 PM',ph:'080 0000 0400',v:true},
+ {id:5,t:'assist',n:'Anand Stores (Safe Shop)',x:290,y:150,d:'0.7 km',o:'Open until 10 PM',ph:'080 0000 0500',v:false},
+ {id:6,t:'hospital',n:'Care Plus Clinic',x:290,y:310,d:'1.2 km',o:'8 AM to 9 PM',ph:'080 0000 0600',v:true},
+ {id:7,t:'pharmacy',n:'Apollo Pharmacy 4th Block',x:220,y:70,d:'1.0 km',o:'Open 24 hours',ph:'080 0000 0700',v:false}];
+const PT={police:{ic:'shield',c:'var(--blue)',l:'Police'},hospital:{ic:'cross',c:'var(--sos)',l:'Hospital'},pharmacy:{ic:'pill',c:'var(--ok)',l:'Pharmacy'},assist:{ic:'store',c:'var(--primary)',l:'Assistance'}};
+const t=k=>(T[S.lang][k]||T.en[k]||k);
+const SCREENS={home:'Home',explore:'Explore',safety:'Safety',profile:'Profile',sos:'SOS',track:'Live tracking',journey:'Journey',contacts:'Contacts',places:'Safe Places',history:'History',notifs:'Notifications',privacy:'Privacy',lang:'Language'};
+
+/* ---------- helpers ---------- */
+function toast(m,ic='check'){const e=$('#toast');e.innerHTML=I(ic)+'<span>'+m+'</span>';e.classList.add('on');clearTimeout(S.timers.toast);S.timers.toast=setTimeout(()=>e.classList.remove('on'),2600)}
+function vib(p){if(S.set.haptics&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+function openSheet(h,lock){$('#sheet').innerHTML='<div class="grab"></div>'+h;$('#layer').classList.add('on');$('#layer').dataset.lock=lock?'1':''}
+function closeSheet(){$('#layer').classList.remove('on')}
+function av(c,cls=''){return `<div class="av ${cls}" style="--h:${c.h}">${c.name[0]}</div>`}
+function lines(i){return i}
+function push(ic,i,txt){S.notifs.unshift({id:Date.now()+Math.random(),ic,i,t:txt,w:'Just now',u:true});renderBadge();renderNotifs()}
+function renderBadge(){const n=S.notifs.filter(x=>x.u).length;const b=$('#nBadge');b.textContent=n;b.hidden=!n}
+function applyLang(){document.documentElement.lang=S.lang;$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));renderHome()}
+
+/* ---------- navigation ---------- */
+const TABS=['home','explore','safety','profile'],BARE=['splash'];
+function show(id){
+  $$('.screen').forEach(s=>s.classList.remove('on'));
+  const el=$('#s-'+id);el.classList.add('on');el.scrollTop=0;S.cur=id;
+  const ph=$('#phone');
+  ph.classList.toggle('tabs',TABS.includes(id));
+  ph.classList.toggle('bare',BARE.includes(id));
+  $$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  hooks[id]&&hooks[id]();
+}
+function go(id){if(S.cur!==id&&!TABS.includes(S.cur)||TABS.includes(S.cur)&&!TABS.includes(id))S.stack.push(S.cur);show(id)}
+function back(){const p=S.stack.pop()||'home';show(p)}
+const hooks={home:()=>renderHome(),explore:renderExplore,safety:renderSafety,contacts:renderContacts,places:renderPlaces,history:renderHistory,notifs:renderNotifs,privacy:renderPrivacy,track:renderTrack,journey:renderJourney,
+  onboard:()=>{},auth:()=>{}};
+
+/* ---------- home ---------- */
+function renderHome(){
+  const act=S.contacts.filter(c=>c.st==='active');
+  $('#homeStack').innerHTML=act.slice(0,4).map(c=>av(c,'sm')).join('');
+  $('#homeReady').textContent=act.length+' ready';
+  const j=S.journey,c=$('#jCard');
+  if(j){c.className='card jcard active';
+    c.innerHTML=`<div class="sp"><span class="lbl" style="color:rgba(255,255,255,.8)">${t('jstatus')}</span><span class="chip" style="background:rgba(255,255,255,.2);color:#fff"><span class="live" style="width:8px;height:8px"></span>Live</span></div>
+    <div class="h3" style="margin-top:8px;font-size:1.2em">To ${S.dest}</div><div class="sub" id="hmSub">Arriving in ${eta()} · ${checkinTxt()}</div>
+    <button class="btn" style="margin-top:12px" data-go="track">View live journey</button>`}
+  else{c.className='card jcard';
+    c.innerHTML=`<div class="lbl">${t('jstatus')}</div><div class="h3" style="margin-top:6px">${t('nojourney')}</div><div class="sub">${t('nojsub')}</div><button class="btn sec" style="margin-top:12px" data-go="journey">${I('route')}${t('startj')}</button>`}
+}
+function eta(){if(!S.journey)return'';return Math.max(1,Math.ceil((1-S.journey.p)*18))+' min'}
+function checkinTxt(){const j=S.journey;if(!j||!S.ci)return'Check-ins off';return 'next check-in in '+Math.max(0,j.nextCi)+'s'}
+
+/* ---------- explore / safety ---------- */
+function renderExplore(){
+  const items=[['route','Journey planner','journey'],['pin','Live tracking','track'],['shield-check','Safe places','places'],['history','Incident history','history'],['bell','Notifications','notifs'],['users','Trusted contacts','contacts'],['lock','Privacy and security','privacy'],['globe','Language and access','lang']];
+  $('#exGrid').innerHTML=items.map(x=>`<button data-go="${x[2]}" style="flex-direction:row;justify-content:flex-start;padding:12px;font-size:.88em;text-align:left"><span class="ico">${I(x[0])}</span><span>${x[1]}</span></button>`).join('')}
+function renderSafety(){
+  const chk=[['Location sharing is on',S.set.loc],['2 or more active contacts',S.contacts.filter(c=>c.st==='active').length>=2],['Emergency profile saved',true],['Notifications allowed',true],['Test alert sent this week',!!S.tested]];
+  $('#rdyChip').textContent=chk.filter(x=>x[1]).length+' of 5';
+  $('#ready').innerHTML=chk.map(x=>`<div class="row"><span class="tick ${x[1]?'on':''}">${I('check')}</span><span class="grow" style="font-weight:600">${x[0]}</span></div>`).join('');
+  $('#nums').innerHTML=[['112','National emergency number'],['1091','Women helpline'],['181','Women helpline (state)'],['108','Ambulance']].map(n=>`<div class="row"><div class="ico sos">${I('phone')}</div><div class="grow"><b style="font-size:1.1em">${n[0]}</b><div class="sub">${n[1]}</div></div><button class="btn sm sec" data-act="call" data-n="${n[0]}">Call</button></div>`).join('');
+  $$('#s-safety .tg').forEach(syncTg);
+}
+
+/* ---------- toggles ---------- */
+function syncTg(b){const k=b.dataset.set;if(k)b.setAttribute('aria-checked',!!S.set[k])}
+function applyA11y(){const p=$('#phone');p.classList.toggle('hc',S.set.contrast);p.classList.toggle('rm',S.set.reduce);p.style.setProperty('--ts',S.set.ts/100)}
+
+/* ---------- maps ---------- */
+function rng(a){return()=>{a=(a*16807)%2147483647;return(a-1)/2147483646}}
+function baseMap(){
+  const xs=[0,60,140,220,290,340],ys=[0,70,150,230,310,380],r=rng(7);let b='';
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++){
+    if(i===2&&j===1){b+=`<rect x="${xs[i]+12}" y="${ys[j]+12}" width="${xs[i+1]-xs[i]-24}" height="${ys[j+1]-ys[j]-24}" rx="14" fill="var(--map-park)"/>`;continue}
+    const x0=xs[i]+12,y0=ys[j]+12,w=xs[i+1]-xs[i]-24,h=ys[j+1]-ys[j]-24;
+    for(let k=0;k<3;k++){const bw=w*(.28+r()*.3),bh=h*(.28+r()*.3);b+=`<rect x="${x0+r()*(w-bw)}" y="${y0+r()*(h-bh)}" width="${bw}" height="${bh}" rx="4" fill="var(--map-bldg)"/>`}}
+  let rd='';[60,140,220,290].forEach(x=>rd+=`<path d="M${x} 0V380" stroke="var(--map-edge)" stroke-width="15"/>`);[70,150,230,310].forEach(y=>rd+=`<path d="M0 ${y}H340" stroke="var(--map-edge)" stroke-width="15"/>`);
+  [60,140,220,290].forEach(x=>rd+=`<path d="M${x} 0V380" stroke="var(--map-road)" stroke-width="11"/>`);[70,150,230,310].forEach(y=>rd+=`<path d="M0 ${y}H340" stroke="var(--map-road)" stroke-width="11"/>`);
+  return `<rect width="340" height="380" fill="var(--map-land)"/><path d="M-10 362C70 336 150 372 350 344" fill="none" stroke="var(--map-water)" stroke-width="26"/>${b}${rd}`}
+const ROUTE_D='M60 310V230H140V150H220V70H290';
+function renderTrack(){
+  const j=S.journey;
+  $('#trkMap').innerHTML=`<svg class="map" viewBox="0 0 340 380" role="img" aria-label="Live map">${baseMap()}
+    <path id="rtPath" d="${ROUTE_D}" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${j?'0':'2 10'}" opacity="${j?1:.5}"/>
+    <circle cx="60" cy="310" r="7" fill="var(--ok)" stroke="#fff" stroke-width="3"/>
+    <g transform="translate(290 70)"><path d="M0 -26c-9 0-15 6-15 15 0 11 15 26 15 26s15-15 15-26c0-9-6-15-15-15z" fill="var(--sos)"/><circle cy="-11" r="5" fill="#fff"/></g>
+    <g id="meDot"><circle id="meRing" r="20" fill="var(--primary)" opacity=".18"><animate attributeName="r" values="12;24;12" dur="2.4s" repeatCount="indefinite"/></circle><circle r="9" fill="var(--primary)" stroke="#fff" stroke-width="3.5"/></g></svg>
+    <div class="ov" style="top:10px;left:10px"><span class="glass">${I('clock')}<span id="oEta">${j?eta():'Not started'}</span></span></div>
+    <div class="ov" style="top:10px;right:10px"><span class="glass" id="oNet">${I('wifi')}<span>${S.online?'Online':'Offline'}</span></span></div>`;
+  moveDot();updateTrackMeta();
+  $('#offBtn').textContent=S.online?'Go offline':'Back online';
+  $('#trkState').textContent=j?'Sharing':'Idle';$('#trkState').className='chip '+(j?'ok':'mute');
+  $('#gBanner').classList.toggle('on',S.view==='guardian');
+  $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===S.view));
+  $$('#expSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===S.expiry));
+  $('#expChip').textContent='Expires in '+S.expiry;
+}
+function moveDot(){
+  const p=$('#rtPath'),d=$('#meDot');if(!p||!d)return;
+  const L=p.getTotalLength(),pr=S.journey?S.journey.p:0,pt=p.getPointAtLength(L*pr);
+  const dev=S.journey&&S.journey.dev?26:0;
+  d.setAttribute('transform',`translate(${pt.x+dev} ${pt.y+(S.journey?dev:-0)})`);
+  if(S.journey)p.setAttribute('stroke-dasharray',`${L*pr} ${L}`)
+}
+function updateTrackMeta(){
+  const j=S.journey;if(!$('#mEta'))return;
+  $('#mEta').textContent=j?eta():'--';$('#mBat').textContent=S.battery+'%';
+  $('#mNet').textContent=S.online?'Online':'Offline';$('#mUpd').textContent=S.online?(j?'Updated '+(j.upd||0)+'s ago':'Updated now'):'Queued to send';
+  if($('#oEta'))$('#oEta').textContent=j?eta():'Not started';
+  $('#gTxt').textContent=j?`Watching Ananya's journey as Mom`:`No active journey to watch`;
+  $('#batpct').textContent=S.battery+'%';
+}
+
+function renderPlaces(){
+  const f=['all','police','hospital','pharmacy','assist'],lab={all:'All',police:'Police',hospital:'Hospitals',pharmacy:'Pharmacies',assist:'Help points'};
+  $('#pFilters').innerHTML=f.map(k=>`<button class="${S.filter===k?'on':''}" data-act="pfilter" data-val="${k}">${lab[k]}</button>`).join('');
+  const L=PL.filter(p=>S.filter==='all'||p.t===S.filter);
+  $('#plMap').innerHTML=`<svg class="map" viewBox="0 0 340 380" role="img" aria-label="Safe places map">${baseMap()}
+   ${L.map(p=>`<g class="pin" data-act="place" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.n}" transform="translate(${p.x} ${p.y})"><circle r="${S.place===p.id?19:15}" fill="${PT[p.t].c}" stroke="#fff" stroke-width="3"/><svg x="-8" y="-8" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#${PT[p.t].ic}"/></svg></g>`).join('')}
+   <g transform="translate(140 230)"><circle r="20" fill="var(--primary)" opacity=".18"/><circle r="8" fill="var(--primary)" stroke="#fff" stroke-width="3"/></g></svg>`;
+  $('#pList').innerHTML=L.map(p=>`<button class="card row" style="text-align:left;width:100%;${S.place===p.id?'border-color:var(--primary)':''}" data-act="place" data-id="${p.id}"><div class="ico" style="color:${PT[p.t].c}">${I(PT[p.t].ic)}</div><div class="grow"><b>${p.n}</b><div class="sub">${PT[p.t].l} · ${p.d} · ${p.o}</div></div>${p.v?`<span class="chip ok">${I('check')}</span>`:'<span class="chip mute">Unverified</span>'}</button>`).join('')}
+
+/* ---------- contacts ---------- */
+function renderContacts(){
+  $('#cList').innerHTML=S.contacts.map((c,i)=>`<div class="card"><div class="row">${av(c)}<div class="grow"><b>${c.name}</b> <span class="sub">· ${c.rel}</span><div class="sub">${c.phone}</div></div>
+   <span class="chip ${c.st==='active'?'ok':'warn'}">${c.st==='active'?'Active':'Invited'}</span></div>
+   <div class="sp" style="margin-top:12px"><div class="row" style="gap:6px"><span class="chip mute">Priority ${i+1}</span>
+   <button class="iconbtn" style="width:34px;height:34px;border-radius:11px" data-act="up" data-id="${c.id}" aria-label="Move up" ${i===0?'disabled style="opacity:.4;width:34px;height:34px"':''}>${I('arrow-up')}</button>
+   <button class="iconbtn" style="width:34px;height:34px;border-radius:11px" data-act="down" data-id="${c.id}" aria-label="Move down" ${i===S.contacts.length-1?'disabled style="opacity:.4;width:34px;height:34px"':''}>${I('arrow-down')}</button></div>
+   <div class="row" style="gap:6px"><button class="btn sm sec" data-act="test" data-id="${c.id}" id="tst${c.id}">${c.st==='active'?'Test':'Resend'}</button><button class="btn sm ghost" style="color:var(--sos)" data-act="revoke" data-id="${c.id}">Revoke</button></div></div>
+   ${c.st==='active'?`<div class="sp" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div><b>Guardian mode</b><div class="sub">Can watch active journeys</div></div><button class="tg" role="switch" aria-checked="${c.guardian}" data-act="guardian" data-id="${c.id}" aria-label="Guardian mode for ${c.name}"></button></div>`:''}</div>`).join('')||'<div class="card sub">No contacts yet. Tap + to add one.</div>'}
+
+/* ---------- history / notifs / privacy ---------- */
+function renderHistory(){
+  $('#hList').innerHTML=S.hist.map(h=>`<button class="card row" style="text-align:left;width:100%" data-act="hist" data-id="${h.id}"><div class="ico ${h.k==='sos'?'sos':'ok'}">${I(h.k==='sos'?'siren':'route')}</div><div class="grow"><b>${h.t}</b><div class="sub">${h.w}</div></div><span class="chip ok">${h.st}</span></button>`).join('')}
+function renderNotifs(){
+  $('#nList').innerHTML=S.notifs.map(n=>`<button class="row" style="width:100%;text-align:left" data-act="nread" data-id="${n.id}"><div class="ico ${n.ic}">${I(n.i)}</div><div class="grow"><div style="font-weight:${n.u?700:500}">${n.t}</div><div class="sub">${n.w}</div></div>${n.u?'<span class="unread"></span>':''}</button>`).join('');renderBadge()}
+function renderPrivacy(){
+  const L=[['loc','pin','Share live location','Only during journeys and SOS'],['expire','clock','Auto-expire tracking links','Links stop working on their own'],['bio','finger','Fingerprint lock','Ask before opening the app'],['audio','mic','Allow audio recording in SOS','Needs your consent each time'],['hide','lock','Hide app name on notifications','More discreet alerts'],['anon','eye','Share anonymous usage data','Helps improve safety features']];
+  $('#pvList').innerHTML=L.map(x=>`<div class="sp"><div class="row"><div class="ico">${I(x[1])}</div><div><b>${x[2]}</b><div class="sub">${x[3]}</div></div></div><button class="tg" role="switch" aria-checked="${!!S.set[x[0]]}" data-set="${x[0]}" aria-label="${x[2]}"></button></div>`).join('')}
+
+/* ---------- journey ---------- */
+function renderJourney(){
+  $('#destName').textContent=S.dest;
+  $$('#destChips button').forEach(b=>b.classList.toggle('on',b.dataset.val===S.dest));
+  $('#routes').innerHTML=ROUTES.map((r,i)=>`<div><button class="route ${S.route===i?'on':''}" data-act="route" data-i="${i}"><div class="sp"><b>${r.n}</b>${r.rec?'<span class="chip ok">Suggested</span>':''}</div>
+   <div class="row" style="gap:14px;flex-wrap:wrap"><span class="sub"><b style="color:var(--ink)">${r.time}</b> · ${r.dist}</span><span class="sub">Lighting <span class="bars">${[1,2,3,4,5].map(n=>`<i class="${n<=r.light?'f':''}"></i>`).join('')}</span></span></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip mute">${r.open} open places</span><span class="chip mute">${r.help} help points</span></div></button>
+   ${S.route===i?`<div class="explain on" style="margin-top:6px">${r.why}</div>`:''}</div>`).join('');
+  $('#shareWith').innerHTML=S.contacts.filter(c=>c.st==='active').map(c=>`<div class="sp"><div class="row">${av(c,'sm')}<b>${c.name}</b></div><button class="tg" role="switch" aria-checked="${c.share}" data-act="shr" data-id="${c.id}" aria-label="Share with ${c.name}"></button></div>`).join('');
+  $$('#ciSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.val===S.ci));
+}
+
+/* ---------- SOS ---------- */
+function startSOS(silent){
+  S.stack=S.stack.filter(x=>x!=='sos');
+  $('#sosCount').hidden=false;$('#sosLive').hidden=true;
+  show('sos');$('#phone').classList.add('bare');
+  const total=silent?0:S.set.countdown;
+  if(silent||S.set.silent){fire();return}
+  let n=total;const arc=$('#ringArc'),num=$('#cdNum');num.textContent=n;arc.style.transition='none';arc.setAttribute('stroke-dashoffset',0);
+  const ar=document.getElementById('ringArc');ar.getBoundingClientRect();ar.style.transition=`stroke-dashoffset ${total}s linear`;ar.setAttribute('stroke-dashoffset',616);
+  vib(60);clearInterval(S.timers.cd);
+  S.timers.cd=setInterval(()=>{n--;num.textContent=Math.max(n,0);vib(40);if(n<=0){clearInterval(S.timers.cd);fire()}},1000);
+}
+function cancelSOS(){clearInterval(S.timers.cd);S.stack=[];show('home');toast('SOS cancelled. No one was alerted.','shield-check')}
+function fire(){
+  clearInterval(S.timers.cd);
+  const id='SH-'+String(Math.floor(Math.random()*9000)+1000);
+  S.inc={id,start:Date.now(),ev:[],audio:false};
+  $('#sosCount').hidden=true;$('#sosLive').hidden=false;$('#incId').textContent='Incident #'+id;$('#incTl').innerHTML='';
+  $('#s-sos').scrollTop=0;$('#phone').classList.remove('bare');vib([200,100,200]);
+  const act=S.contacts.filter(c=>c.st==='active');
+  $('#alertList').innerHTML=act.map(c=>`<div class="row">${av(c,'sm')}<b class="grow">${c.name}</b><span class="chip warn" id="al${c.id}">Sending</span></div>`).join('');
+  const ev=(ms,txt,k='',sub='')=>setTimeout(()=>{if(!S.inc)return;S.inc.ev.push(txt);const d=document.createElement('div');d.innerHTML=`<i class="${k}"></i><div><b>${txt}</b><small>${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}${sub?' · '+sub:''}</small></div>`;$('#incTl').appendChild(d)},ms);
+  const set=(ms,id,txt,cls)=>setTimeout(()=>{const e=$('#al'+id);if(e){e.textContent=txt;e.className='chip '+cls}},ms);
+  ev(100,'SOS triggered','sos');ev(900,'Location captured','','12.9308 N, 77.5838 E');ev(1700,'Incident created','',id);
+  act.forEach((c,i)=>{ev(2400+i*400,'Alert sent to '+c.name);set(2600+i*400,c.id,'Sent','warn');set(4200+i*500,c.id,'Delivered','ok')});
+  ev(4500,'Live location link shared','ok','expires in 2 h');
+  if(act[0]){ev(8000,act[0].name+' saw your alert','ok');set(8000,act[0].id,'Seen','ok')}
+  if(act[1]){ev(12000,act[1].name+' is calling you','ok');set(12000,act[1].id,'Calling','ok')}
+  push('sos','siren','SOS active. '+act.length+' contacts alerted.');
+}
+function resolveSOS(){
+  const i=S.inc;if(!i)return;
+  S.hist.unshift({id:Date.now(),t:'SOS incident #'+i.id,k:'sos',w:'Today, '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),st:'Resolved',ev:i.ev.concat('Resolved by you')});
+  S.inc=null;closeSheet();S.stack=[];show('home');toast('Incident resolved. Your contacts were told you are safe.','shield-check');
+  push('ok','check','Incident resolved. Contacts notified.');
+}
+function callSheet(n){
+  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center"><div class="ico sos" style="width:70px;height:70px;border-radius:50%"><svg class="i" style="width:2em;height:2em"><use href="#phone"/></svg></div><h3 id="callT">Calling ${n}…</h3><p class="sub" style="margin:0">Prototype only. No call is placed. In a real emergency, dial ${n} on your phone.</p></div><button class="btn red" data-act="close-sheet">End call</button>`);
+  setTimeout(()=>{const e=$('#callT');if(e)e.textContent='Connected to '+n},1800)}
+
+/* ---------- journey run ---------- */
+function startJourney(){
+  const who=S.contacts.filter(c=>c.st==='active'&&c.share);
+  S.journey={p:0,upd:0,nextCi:25,dev:false,start:Date.now()};
+  clearInterval(S.timers.j);
+  S.timers.j=setInterval(()=>{
+    const j=S.journey;if(!j)return;
+    if(!S.online){j.upd++;if(S.cur==='track')updateTrackMeta();return}
+    j.p=Math.min(1,j.p+1/120);j.upd=0;
+    if(S.ci){j.nextCi--;if(j.nextCi<=0&&!j.asking){askCheckin()}}
+    if(S.cur==='track'){moveDot();updateTrackMeta()}
+    if(S.cur==='home')renderHome();
+    if(j.p>=1)arrive();
+  },1000);
+  S.stack=['home'];show('track');
+  toast('Journey started and shared with '+(who.map(c=>c.name).join(', ')||'no one'),'route');
+  push('','route','Journey to '+S.dest+' shared with '+who.length+' contacts');
+}
+function askCheckin(){
+  const j=S.journey;j.asking=true;let n=10;vib([120,80,120]);
+  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center"><div class="ico warn" style="width:64px;height:64px;border-radius:50%">${I('clock')}</div><h3>Are you safe?</h3><p class="sub" style="margin:0">Confirm within <b id="ciN">10</b> seconds or your contacts will be told you missed a check-in.</p></div><button class="btn green" data-act="ci-ok">I'm safe</button><button class="btn red" data-act="ci-help">I need help</button>`,true);
+  clearInterval(S.timers.ci);
+  S.timers.ci=setInterval(()=>{n--;const e=$('#ciN');if(e)e.textContent=n;if(n<=0){clearInterval(S.timers.ci);closeSheet();j.asking=false;j.nextCi=25;push('warn','warn','Missed check-in. Contacts alerted.');toast('Check-in missed. Your contacts were alerted.','warn');S.hist.unshift({id:Date.now(),t:'Missed check-in',k:'sos',w:'Today',st:'Alerted',ev:['Check-in prompt shown','No response in 10 s','Contacts alerted']})}},1000)}
+function arrive(){
+  clearInterval(S.timers.j);clearInterval(S.timers.ci);const j=S.journey;if(!j)return;S.journey=null;
+  S.hist.unshift({id:Date.now(),t:'Journey: Current location to '+S.dest.split(',')[0],k:'journey',w:'Today, '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),st:'Completed',ev:['Journey started','Arrived at '+S.dest,'Safe arrival sent to contacts']});
+  push('ok','shield-check','Safe arrival sent to your contacts');renderHome();
+  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center"><div class="ico ok" style="width:70px;height:70px;border-radius:50%"><svg class="i" style="width:2em;height:2em"><use href="#shield-check"/></svg></div><h3>You've arrived safely</h3><p class="sub" style="margin:0">We told your contacts you reached ${S.dest}. Sharing has stopped.</p></div><button class="btn" data-act="arr-done">Done</button>`);
+  if(S.cur==='track')renderTrack();
+}
+
+/* ---------- AI assistant ---------- */
+function aiAnswer(q){
+  q=q.toLowerCase();
+  if(/unsafe|follow|scared|afraid|danger/.test(q))return 'Move toward a lit place with people, like a shop or station. Call someone you trust and stay on the line. You can start an SOS any time. I cannot tell if you are in danger, so you are the one who decides.';
+  if(/near|help|police|hospital|pharm/.test(q)){const p=PL.filter(x=>x.v).sort((a,b)=>parseFloat(a.d)-parseFloat(b.d))[0];return `Closest verified help point is ${p.n}, ${p.d} away, ${p.o.toLowerCase()}. Open Safe Places to see more.`}
+  if(/route|way|home|safe/.test(q))return 'Of three routes, Main Road via 9th Cross has the best lighting and the most open places. It takes 4 minutes longer than the back lanes. This is a suggestion, not a guarantee.';
+  if(/share|location|track/.test(q))return 'You can share a live link that expires on its own. Start a journey to share with chosen contacts, or open Live tracking to copy a link.';
+  return 'I can suggest routes, find nearby help and share safety tips. Try asking "nearest help" or "I feel unsafe".'}
+function ask(q){
+  q=q.trim();if(!q)return;const c=$('#chat');
+  c.insertAdjacentHTML('beforeend',`<div class="bubble me">${q.replace(/</g,'&lt;')}</div><div class="bubble" id="typing">…</div>`);c.scrollTop=c.scrollHeight;
+  setTimeout(()=>{const e=$('#typing');if(e){e.removeAttribute('id');e.textContent=aiAnswer(q);c.scrollTop=c.scrollHeight}},800);$('#aiIn').value=''}
+
+/* ---------- actions ---------- */
+const A={
+ 'ob-next'(){const n=(S.ob||0)+1;if(n>2&&S.ob===2){S.ob=0;show('auth');return}S.ob=n;obRender()},
+ 'ob-skip'(){show('auth')},
+ 'auth-tab'(el){const r=el.dataset.val==='register';S.reg=r;$$('#authSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#fName').hidden=!r;$('#authTitle').textContent=r?'Create your account':'Welcome back';$('#authSub').textContent=r?'Join SHEild 360 in under a minute.':'Log in to open your safety network.';$('#authGo').textContent=r?'Create account':'Log in'},
+ 'show-pw'(){const i=$('#inPw'),s=i.type==='password';i.type=s?'text':'password';$('#pwBtn').textContent=s?'Hide':'Show'},
+ 'auth-submit'(){let ok=true;[['inUser'],['inPw']].concat(S.reg?[['inName']]:[]).forEach(([id])=>{const f=$('#'+id),bad=!f.value.trim();f.closest('.field').classList.toggle('err',bad);if(bad)ok=false});
+   if(!ok){toast('Please fill in the highlighted fields.','warn');return}
+   toast(S.reg?'Account created':'Logged in','check');setTimeout(()=>{S.stack=[];show(S.reg?'setup':'home')},500)},
+ 'auth-bio'(){toast('Fingerprint recognised','finger');setTimeout(()=>{S.stack=[];show('home')},600)},
+ 'st-loc'(el){S.locOK=true;el.textContent='Allowed';el.className='chip ok'},
+ 'st-not'(el){S.notOK=true;el.textContent='Allowed';el.className='chip ok'},
+ 'st-con'(el){const n=$('#stCName').value.trim()||'Mom';S.contacts[0].name=n;S.conOK=true;el.innerHTML=I('check')+' Added';el.className='btn green'},
+ 'st-finish'(){if(!(S.locOK&&S.notOK&&S.conOK)){toast('Complete all three steps first.','warn');return}S.stack=[];show('home');toast('You are all set. Stay safe.','shield-check')},
+ 'why'(){$('#why').classList.toggle('on')},
+ 'call112'(){callSheet('112')},'call'(el){callSheet(el.dataset.n)},
+ 'sos-now'(){fire()},'sos-cancel'(){cancelSOS()},
+ 'share-link'(){try{navigator.clipboard.writeText('https://sheild.app/t/ananya-9f3k').catch(()=>{})}catch(e){}toast('Live location link copied','copy')},
+ 'audio'(el){if(el.getAttribute('aria-checked')==='true'){el.setAttribute('aria-checked','false');toast('Recording stopped','mic');return}
+   openSheet(`<div style="display:flex;flex-direction:column;gap:12px"><div class="ico" style="width:56px;height:56px">${I('mic')}</div><h3>Record audio?</h3><p class="sub" style="margin:0">SHEild 360 will record audio from this device and attach it to this incident. Only you and your trusted contacts can hear it. Recording laws differ by place, so make sure it is allowed where you are.</p></div><button class="btn" data-act="audio-yes">I consent, start recording</button><button class="btn ghost" data-act="close-sheet">Not now</button>`)},
+ 'audio-yes'(){closeSheet();$('#audioTg').setAttribute('aria-checked','true');toast('Recording started','mic')},
+ 'resolve'(){openSheet(`<div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center"><div class="ico ok" style="width:64px;height:64px;border-radius:50%">${I('shield-check')}</div><h3>Are you safe now?</h3><p class="sub" style="margin:0">Your contacts will be told the emergency is over and sharing will stop.</p></div><button class="btn green" data-act="resolve-yes">Yes, I'm safe</button><button class="btn ghost" data-act="close-sheet">Keep incident active</button>`)},
+ 'resolve-yes'(){resolveSOS()},
+ 'close-sheet'(){if($('#layer').dataset.lock)return;closeSheet()},
+ 'theme'(){setTheme(curDark()?'light':'dark')},
+ 'theme-set'(el){setTheme(el.dataset.val)},
+ 'lang'(el){S.lang=el.dataset.val;$$('#lgSeg button').forEach(b=>b.classList.toggle('on',b===el));applyLang();toast({en:'Language: English',hi:'भाषा: हिन्दी',kn:'ಭಾಷೆ: ಕನ್ನಡ'}[S.lang],'globe')},
+ 'countdown'(el){S.set.countdown=+el.dataset.val;$$('#cdSeg button').forEach(b=>b.classList.toggle('on',b===el))},
+ 'view'(el){S.view=el.dataset.val;$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#gBanner').classList.toggle('on',S.view==='guardian');toast(S.view==='guardian'?'Guardian view: read only':'Back to your view','eye')},
+ 'expiry'(el){S.expiry=el.dataset.val;$$('#expSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#expChip').textContent='Expires in '+S.expiry;toast('Link now expires in '+S.expiry,'clock')},
+ 'copy-link'(){try{navigator.clipboard.writeText($('#linkIn').value).catch(()=>{})}catch(e){}$('#linkIn').select();toast('Tracking link copied','copy')},
+ 'stop-share'(){if(S.journey){clearInterval(S.timers.j);S.journey=null;renderTrack();renderHome()}toast('Location sharing stopped','pin');push('','pin','You stopped sharing your location')},
+ 'sim-dev'(){if(!S.journey){toast('Start a journey first.','warn');return}S.journey.dev=true;moveDot();
+   openSheet(`<div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center"><div class="ico warn" style="width:64px;height:64px;border-radius:50%">${I('warn')}</div><h3>You seem off route</h3><p class="sub" style="margin:0">You are about 200 m from the planned route. Is everything okay?</p></div><button class="btn green" data-act="dev-ok">I'm okay, continue</button><button class="btn red" data-act="dev-help">I need help</button>`,true);push('warn','warn','Route deviation detected. Waiting for your confirmation.')},
+ 'dev-ok'(){if(S.journey)S.journey.dev=false;closeSheet();moveDot();toast('Thanks. Back on your route.','check')},
+ 'dev-help'(){closeSheet();if(S.journey)S.journey.dev=false;startSOS(false)},
+ 'sim-bat'(){S.battery=8;updateTrackMeta();$('#batpct').textContent='8%';push('warn','battery','Battery at 8%. Contacts were notified.');toast('Battery low. Contacts notified.','battery')},
+ 'sim-off'(){S.online=!S.online;renderTrack();if(!S.online){toast('You are offline. Alerts will be queued.','wifi');push('warn','wifi','Offline. Updates are queued and will retry.')}else{toast('Back online. Queued updates sent.','wifi');push('ok','check','Back online. 3 queued updates sent.')}},
+ 'sim-arrive'(){if(!S.journey){toast('Start a journey first.','warn');return}arrive()},
+ 'arr-done'(){closeSheet();S.stack=[];show('home')},
+ 'ci-ok'(){clearInterval(S.timers.ci);closeSheet();if(S.journey){S.journey.asking=false;S.journey.nextCi=25}toast('Check-in confirmed. Stay safe.','shield-check');push('ok','check','Check-in confirmed')},
+ 'ci-help'(){clearInterval(S.timers.ci);closeSheet();if(S.journey)S.journey.asking=false;startSOS(true)},
+ 'dest'(el){S.dest=el.dataset.val;renderJourney()},
+ 'route'(el){S.route=+el.dataset.i;renderJourney()},
+ 'checkin'(el){S.ci=+el.dataset.val;$$('#ciSeg button').forEach(b=>b.classList.toggle('on',b===el))},
+ 'shr'(el){const c=S.contacts.find(x=>x.id==el.dataset.id);c.share=!c.share;el.setAttribute('aria-checked',c.share)},
+ 'j-start'(){startJourney()},
+ 'pfilter'(el){S.filter=el.dataset.val;S.place=null;renderPlaces()},
+ 'place'(el){const p=PL.find(x=>x.id==el.dataset.id);S.place=p.id;renderPlaces();
+   openSheet(`<div class="row"><div class="ico" style="color:${PT[p.t].c}">${I(PT[p.t].ic)}</div><div class="grow"><h3>${p.n}</h3><div class="sub">${PT[p.t].l} · ${p.d} away</div></div>${p.v?'<span class="chip ok">Verified</span>':'<span class="chip mute">Unverified</span>'}</div>
+   <div class="card flat"><div class="row">${I('clock')}<span>${p.o}</span></div><div class="row" style="margin-top:8px">${I('phone')}<span>${p.ph}</span></div></div>
+   <div class="row" style="gap:10px"><button class="btn" data-act="dirs">${I('nav')}Directions</button><button class="btn sec" data-act="report" data-id="${p.id}">${I('flag')}Report</button></div>`)},
+ 'dirs'(){closeSheet();toast('Walking directions opened (prototype)','nav')},
+ 'report'(el){const p=PL.find(x=>x.id==el.dataset.id);openSheet(`<h3>Report ${p.n}</h3><p class="sub" style="margin:0">What is wrong?</p><div class="list">${['Wrong location','Closed or no longer exists','Wrong opening hours','Request verification'].map(r=>`<button class="row" style="width:100%;text-align:left" data-act="report-send"><span class="tick" style="border-radius:50%"></span><b>${r}</b></button>`).join('')}</div>`)},
+ 'report-send'(){closeSheet();toast('Thanks. We will review this place.','flag')},
+ 'add-open'(){openSheet(`<h3>Add trusted contact</h3><div class="field"><label class="lbl" for="nName">Name</label><input id="nName" placeholder="Name"></div><div class="field"><label class="lbl" for="nPhone">Phone</label><input id="nPhone" placeholder="+91 98450 00000"></div><div class="field"><label class="lbl" for="nRel">Relation</label><select id="nRel"><option>Friend</option><option>Parent</option><option>Sibling</option><option>Roommate</option></select></div><button class="btn" data-act="add-save">Send invitation</button><button class="btn sec" data-act="copy-inv">${I('copy')}Copy invite link</button>`)},
+ 'add-save'(){const n=$('#nName').value.trim(),p=$('#nPhone').value.trim();if(!n){toast('Enter a name.','warn');return}
+   S.contacts.push({id:Date.now(),name:n,rel:$('#nRel').value,phone:p||'+91 98450 00009',st:'invited',guardian:false,h:Math.floor(Math.random()*360),share:false});closeSheet();renderContacts();toast('Invitation sent to '+n,'send')},
+ 'copy-inv'(){try{navigator.clipboard.writeText('https://sheild.app/invite/ananya-7q2').catch(()=>{})}catch(e){}toast('Invite link copied','copy')},
+ 'test'(el){const c=S.contacts.find(x=>x.id==el.dataset.id);el.textContent='Sending…';
+   setTimeout(()=>{if(c.st==='invited'){el.textContent='Resend';toast('Invitation resent to '+c.name,'send');return}el.textContent='Delivered';S.tested=true;toast('Test alert delivered to '+c.name,'check');push('ok','check','Test alert delivered to '+c.name);setTimeout(()=>{el.textContent='Test'},2200)},1100)},
+ 'up'(el){const i=S.contacts.findIndex(x=>x.id==el.dataset.id);if(i>0){[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];renderContacts()}},
+ 'down'(el){const i=S.contacts.findIndex(x=>x.id==el.dataset.id);if(i<S.contacts.length-1){[S.contacts[i+1],S.contacts[i]]=[S.contacts[i],S.contacts[i+1]];renderContacts()}},
+ 'guardian'(el){const c=S.contacts.find(x=>x.id==el.dataset.id);c.guardian=!c.guardian;el.setAttribute('aria-checked',c.guardian);toast(c.name+(c.guardian?' can now watch your journeys':' can no longer watch journeys'),'eye')},
+ 'revoke'(el){const c=S.contacts.find(x=>x.id==el.dataset.id);openSheet(`<div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center">${av(c)}<h3>Remove ${c.name}?</h3><p class="sub" style="margin:0">${c.name} will stop getting your alerts and can no longer see shared journeys.</p></div><button class="btn red" data-act="revoke-yes" data-id="${c.id}">Revoke access</button><button class="btn ghost" data-act="close-sheet">Keep</button>`)},
+ 'revoke-yes'(el){S.contacts=S.contacts.filter(x=>x.id!=el.dataset.id);closeSheet();renderContacts();toast('Access revoked','lock')},
+ 'hist'(el){const h=S.hist.find(x=>x.id==el.dataset.id);openSheet(`<div class="row"><div class="ico ${h.k==='sos'?'sos':'ok'}">${I(h.k==='sos'?'siren':'route')}</div><div class="grow"><h3>${h.t}</h3><div class="sub">${h.w}</div></div></div><div class="lbl">Timeline</div><div class="tl">${h.ev.map((e,i)=>`<div><i class="${i===h.ev.length-1?'ok':''}"></i><b>${e}</b></div>`).join('')}</div>`)},
+ 'nread'(el){const n=S.notifs.find(x=>x.id==el.dataset.id);if(n){n.u=false;renderNotifs()}},
+ 'read-all'(){S.notifs.forEach(n=>n.u=false);renderNotifs();toast('All caught up','check')},
+ 'export'(){toast('Your data export is being prepared','share')},
+ 'delete-data'(){openSheet(`<div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center"><div class="ico sos" style="width:64px;height:64px;border-radius:50%">${I('trash')}</div><h3>Delete all your data?</h3><p class="sub" style="margin:0">This removes your profile, contacts and history. It cannot be undone. (Prototype: nothing is deleted.)</p></div><button class="btn red" data-act="del-yes">Delete</button><button class="btn ghost" data-act="close-sheet">Cancel</button>`)},
+ 'del-yes'(){closeSheet();toast('Prototype: nothing was deleted','trash')},
+ 'save-profile'(){toast('Emergency profile saved','check')},
+ 'logout'(){S.stack=[];show('auth');toast('Logged out','out')},
+ 'ai-send'(){ask($('#aiIn').value)},'ai-chip'(el){ask(el.dataset.q)}
+};
+function obRender(){const n=S.ob||0;$$('.ob-slide').forEach(s=>s.style.transform=`translateX(${-100*n}%)`);$$('#obDots i').forEach((d,i)=>d.classList.toggle('on',i===n));$('#obStep').textContent=(n+1)+' / 3';$('#obNext').textContent=n===2?'Get started':'Next'}
+function curDark(){const d=document.documentElement.dataset.theme;return d==='dark'}
+function setTheme(v){S.theme=v;if(v==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;
+  $$('#thSeg button').forEach(b=>b.classList.toggle('on',b.dataset.val===v));$('#themeLabel').textContent=curDark()?'Switch to light':'Switch to dark';
+  if(S.cur==='track')renderTrack();if(S.cur==='places')renderPlaces()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  if(e.target.closest('[data-back]')){back();return}
+  const tb=e.target.closest('#tabbar button');if(tb){S.stack=[];show(tb.dataset.tab);return}
+  const tg=e.target.closest('.tg[data-set]');if(tg){const k=tg.dataset.set;S.set[k]=!S.set[k];tg.setAttribute('aria-checked',S.set[k]);applyA11y();return}
+  const a=e.target.closest('[data-act]');if(a&&A[a.dataset.act]){A[a.dataset.act](a,e)}
+});
+$('#tsRange').addEventListener('input',e=>{S.set.ts=+e.target.value;$('#tsVal').textContent=S.set.ts+'%';applyA11y()});
+$('#aiIn').addEventListener('keydown',e=>{if(e.key==='Enter')ask(e.target.value)});
+/* SOS button: tap = countdown, long press = silent */
+(function(){const b=$('#sosBtn');let tm,long=false;
+  const dn=()=>{long=false;tm=setTimeout(()=>{long=true;vib(80);startSOS(true)},900)};
+  const up=()=>{clearTimeout(tm);if(!long&&tm){}};
+  b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',()=>clearTimeout(tm));
+  b.addEventListener('click',()=>{if(long){long=false;return}startSOS(false)});
+  b.addEventListener('contextmenu',e=>e.preventDefault())})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#layer').classList.contains('on'))A['close-sheet']()});
+$$('.pin').forEach(()=>{});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pin')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+/* ---------- boot ---------- */
+$('#jump').innerHTML=['splash','onboard','auth','setup'].map(k=>`<button data-jump="${k}">${{splash:'Splash',onboard:'Onboarding',auth:'Login',setup:'Setup'}[k]}</button>`).concat(Object.keys(SCREENS).map(k=>`<button data-jump="${k}">${SCREENS[k]}</button>`)).join('');
+$('#jump').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const k=b.dataset.jump;S.stack=[];closeSheet();if(k==='sos'){startSOS(false)}else show(k)});
+function clock(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false})}
+clock();setInterval(clock,20000);
+renderBadge();setTheme('light');applyA11y();obRender();
+show('splash');
+S.timers.splash=setTimeout(()=>{if(S.cur==='splash')show('onboard')},2500);
+$('#s-splash').addEventListener('click',()=>{clearTimeout(S.timers.splash);show('onboard')});
+})();
+</script>
+
+</body></html>
