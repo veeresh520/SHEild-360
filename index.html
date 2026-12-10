@@ -1,8 +1,21 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SHEild 360</title>
-<meta name="claude:search" content="Clickable phone-style prototype of a women's personal safety app with an SOS button, live location sharing, journey planner with check-ins, trusted contacts, a safe places map, incident history, notifications and settings. Works in light and dark themes and in English, Hindi and Kannada. A college mini project demo with simulated data.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="SHEild 360 – women's personal safety app: SOS, live location sharing, journey check-ins, trusted contacts and safe places. English, Hindi and Kannada.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FAF8FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#130C22" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SHEild 360">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap">
 <style>
 /* Layout: slim product rail on the left, one phone-sized app on the right; on a phone the app fills the screen. */
@@ -222,7 +235,43 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 .phone.hc .card{border-width:2px}
 .phone.rm *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.phone *{animation:none!important;transition:none!important}}
+
+/* ---- Phones & installed app: the app fills the whole screen (no mock frame) ---- */
+@media (max-width:520px){
+  body{padding:0}
+  .stage{height:100dvh;height:100svh}
+  .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
+  .statusbar,.notch{display:none}
+  .hdr{padding-top:calc(12px + env(safe-area-inset-top,0px));min-height:calc(64px + env(safe-area-inset-top,0px))}
+  .hero-greet{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .splash{padding-top:calc(40px + env(safe-area-inset-top,0px))}
+  .toast{top:calc(10px + env(safe-area-inset-top,0px))}
+  .tabbar{height:calc(72px + env(safe-area-inset-bottom,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .screen.has-tabs{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .sheet{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+}
+/* Short laptop screens: keep the phone frame fully visible */
+@media (min-width:521px) and (max-height:760px){body{padding-block:10px}.stage{gap:40px}}
+/* Large laptops/desktops: a slightly bigger, comfier app */
+@media (min-width:1400px) and (min-height:900px){.phone{width:410px;height:min(860px,100%)}.rail{width:340px}}
+/* Mouse/trackpad: hover feedback */
+@media (hover:hover){.card,.iconbtn,.tabbar button{transition:transform .15s,border-color .15s}.iconbtn:hover{border-color:var(--primary)}.tabbar button:hover{color:var(--primary)}}
+
+/* ---- Install banner ---- */
+.installbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:100;width:min(440px,calc(100% - 24px));display:flex;align-items:center;gap:12px;
+  padding:10px 10px 10px 12px;border-radius:20px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.installbar.on{transform:translate(-50%,0);visibility:visible}
+.installbar img{width:40px;height:40px;border-radius:10px;flex:none}
+.installbar .t{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.installbar .t b{display:block;font-size:14px}
+.installbar .go{padding:9px 16px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:13px;flex:none}
+.installbar .no{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:none}
+.railinstall{align-self:flex-start;display:none;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:13px}
+.railinstall.on{display:flex}
+@media (max-width:520px){.installbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 </style>
+</head>
+<body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -236,7 +285,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
 <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></symbol>
 <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-6.500 8-6.500s8 2.500 8 6.500"/></symbol>
 <symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 000-6H9a3 3 0 010-6h6.500"/></symbol>
-<symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
 <symbol id="siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0110 0v6M5 18h14M4 21h16M12 3v2M4.500 7L6 8M19.500 7L18 8"/></symbol>
 <symbol id="battery" viewBox="0 0 24 24"><rect x="2" y="8" width="18" height="9" rx="2"/><path d="M22 11v3"/></symbol>
 <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5.500 12.500a10 10 0 0113 0M9 16a5 5 0 016 0"/><path d="M12 19.500v.01"/></symbol>
@@ -279,6 +328,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
     <p>A women's personal safety companion. SOS, live location, journey check-ins, trusted contacts and safe places in one app.</p>
     <div><h4>Jump to a screen</h4><div class="jump" id="jump"></div></div>
     <button class="themebtn" data-act="theme"><svg class="i"><use href="#moon"/></svg><span id="themeLabel">Switch theme</span></button>
+    <button class="railinstall" id="railInstall" type="button"><svg class="i"><use href="#arrow-down"/></svg>Install app</button>
     <div class="note"><b>Prototype with sample data.</b> No alert is sent and no call is placed. In a real emergency, dial 112.</div>
   </aside>
 
@@ -364,7 +414,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
         <div class="card jcard" id="jCard"></div>
         <div class="tip"><div class="row"><div class="ico"><svg class="i"><use href="#spark"/></svg></div><div class="grow"><div class="lbl">SHEild Intelligence</div><div style="font-weight:700;margin-top:2px">Late evening? Prefer the lit main road tonight.</div></div></div>
           <button class="chip" style="margin-top:10px" data-act="why">Why this?</button><div class="explain" id="why">Based on street lighting data and open shops along your usual route home. This is a suggestion, not a guarantee of safety.</div></div>
-        <button class="btn red" data-act="call112" style="box-shadow:none"><svg class="i"><use href="#phone"/></svg>Emergency assistance · 112</button>
+        <button class="btn red" data-act="call112" style="box-shadow:none"><svg class="i"><use href="#i-phone"/></svg>Emergency assistance · 112</button>
       </div>
     </section>
 
@@ -427,7 +477,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       <div id="sosLive" class="sosact" hidden>
         <div class="top"><span class="live"></span><div><b>Emergency active</b><span style="opacity:.9;font-size:.9em" id="incId">Incident #SH-0187</span></div></div>
         <div class="pad" style="padding-top:16px">
-          <div class="row" style="gap:10px"><button class="btn red" data-act="call112"><svg class="i"><use href="#phone"/></svg>Call 112</button><button class="btn sec" data-act="share-link"><svg class="i"><use href="#share"/></svg>Share link</button></div>
+          <div class="row" style="gap:10px"><button class="btn red" data-act="call112"><svg class="i"><use href="#i-phone"/></svg>Call 112</button><button class="btn sec" data-act="share-link"><svg class="i"><use href="#share"/></svg>Share link</button></div>
           <div class="card"><div class="lbl" style="margin-bottom:8px">Contacts alerted</div><div class="list" id="alertList"></div></div>
           <div class="card"><div class="sp"><div class="row"><div class="ico"><svg class="i"><use href="#mic"/></svg></div><div><b>Record audio</b><div class="sub">Only with your consent</div></div></div><button class="tg" role="switch" aria-checked="false" data-act="audio" id="audioTg" aria-label="Record audio"></button></div></div>
           <div class="card"><div class="lbl" style="margin-bottom:10px">Emergency timeline</div><div class="tl" id="incTl"></div></div>
@@ -614,7 +664,7 @@ function renderSafety(){
   const chk=[['Location sharing is on',S.set.loc],['2 or more active contacts',S.contacts.filter(c=>c.st==='active').length>=2],['Emergency profile saved',true],['Notifications allowed',true],['Test alert sent this week',!!S.tested]];
   $('#rdyChip').textContent=chk.filter(x=>x[1]).length+' of 5';
   $('#ready').innerHTML=chk.map(x=>`<div class="row"><span class="tick ${x[1]?'on':''}">${I('check')}</span><span class="grow" style="font-weight:600">${x[0]}</span></div>`).join('');
-  $('#nums').innerHTML=[['112','National emergency number'],['1091','Women helpline'],['181','Women helpline (state)'],['108','Ambulance']].map(n=>`<div class="row"><div class="ico sos">${I('phone')}</div><div class="grow"><b style="font-size:1.1em">${n[0]}</b><div class="sub">${n[1]}</div></div><button class="btn sm sec" data-act="call" data-n="${n[0]}">Call</button></div>`).join('');
+  $('#nums').innerHTML=[['112','National emergency number'],['1091','Women helpline'],['181','Women helpline (state)'],['108','Ambulance']].map(n=>`<div class="row"><div class="ico sos">${I('i-phone')}</div><div class="grow"><b style="font-size:1.1em">${n[0]}</b><div class="sub">${n[1]}</div></div><button class="btn sm sec" data-act="call" data-n="${n[0]}">Call</button></div>`).join('');
   $$('#s-safety .tg').forEach(syncTg);
 }
 
@@ -744,7 +794,7 @@ function resolveSOS(){
   push('ok','check','Incident resolved. Contacts notified.');
 }
 function callSheet(n){
-  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center"><div class="ico sos" style="width:70px;height:70px;border-radius:50%"><svg class="i" style="width:2em;height:2em"><use href="#phone"/></svg></div><h3 id="callT">Calling ${n}…</h3><p class="sub" style="margin:0">Prototype only. No call is placed. In a real emergency, dial ${n} on your phone.</p></div><button class="btn red" data-act="close-sheet">End call</button>`);
+  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center"><div class="ico sos" style="width:70px;height:70px;border-radius:50%"><svg class="i" style="width:2em;height:2em"><use href="#i-phone"/></svg></div><h3 id="callT">Calling ${n}…</h3><p class="sub" style="margin:0">Prototype only. No call is placed. In a real emergency, dial ${n} on your phone.</p></div><button class="btn red" data-act="close-sheet">End call</button>`);
   setTimeout(()=>{const e=$('#callT');if(e)e.textContent='Connected to '+n},1800)}
 
 /* ---------- journey run ---------- */
@@ -841,7 +891,7 @@ const A={
  'pfilter'(el){S.filter=el.dataset.val;S.place=null;renderPlaces()},
  'place'(el){const p=PL.find(x=>x.id==el.dataset.id);S.place=p.id;renderPlaces();
    openSheet(`<div class="row"><div class="ico" style="color:${PT[p.t].c}">${I(PT[p.t].ic)}</div><div class="grow"><h3>${p.n}</h3><div class="sub">${PT[p.t].l} · ${p.d} away</div></div>${p.v?'<span class="chip ok">Verified</span>':'<span class="chip mute">Unverified</span>'}</div>
-   <div class="card flat"><div class="row">${I('clock')}<span>${p.o}</span></div><div class="row" style="margin-top:8px">${I('phone')}<span>${p.ph}</span></div></div>
+   <div class="card flat"><div class="row">${I('clock')}<span>${p.o}</span></div><div class="row" style="margin-top:8px">${I('i-phone')}<span>${p.ph}</span></div></div>
    <div class="row" style="gap:10px"><button class="btn" data-act="dirs">${I('nav')}Directions</button><button class="btn sec" data-act="report" data-id="${p.id}">${I('flag')}Report</button></div>`)},
  'dirs'(){closeSheet();toast('Walking directions opened (prototype)','nav')},
  'report'(el){const p=PL.find(x=>x.id==el.dataset.id);openSheet(`<h3>Report ${p.n}</h3><p class="sub" style="margin:0">What is wrong?</p><div class="list">${['Wrong location','Closed or no longer exists','Wrong opening hours','Request verification'].map(r=>`<button class="row" style="width:100%;text-align:left" data-act="report-send"><span class="tick" style="border-radius:50%"></span><b>${r}</b></button>`).join('')}</div>`)},
@@ -906,4 +956,36 @@ $('#s-splash').addEventListener('click',()=>{clearTimeout(S.timers.splash);show(
 })();
 </script>
 
-</body></html>
+
+<div class="installbar" id="installBar" role="dialog" aria-label="Install SHEild 360">
+  <img src="icons/icon-192.png" alt="">
+  <div class="t"><b>Install SHEild 360</b><span id="installMsg">Add it to your home screen for one-tap SOS.</span></div>
+  <button class="go" id="installGo" type="button">Install</button>
+  <button class="no" id="installNo" type="button" aria-label="Not now"><svg class="i"><use href="#x"/></svg></button>
+</div>
+<script>
+/* PWA: offline support + install prompt */
+(function(){
+  if('serviceWorker' in navigator && location.protocol!=='file:'){
+    addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  }
+  var bar=document.getElementById('installBar'),go=document.getElementById('installGo'),no=document.getElementById('installNo'),
+      msg=document.getElementById('installMsg'),rail=document.getElementById('railInstall'),deferred=null;
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  function dismissed(){try{return Date.now()-(+localStorage.getItem('sheildInstallNo')||0)<3*864e5}catch(e){return false}}
+  function show(){if(!standalone&&!dismissed())setTimeout(function(){bar.classList.add('on')},2500)}
+  function hide(){bar.classList.remove('on')}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;rail.classList.add('on');show()});
+  function install(){
+    if(deferred){deferred.prompt();deferred.userChoice.finally(function(){deferred=null;hide();rail.classList.remove('on')})}
+  }
+  go.onclick=install;rail.onclick=install;
+  no.onclick=function(){hide();try{localStorage.setItem('sheildInstallNo',Date.now())}catch(e){}};
+  addEventListener('appinstalled',function(){hide();rail.classList.remove('on')});
+  // iPhone/iPad Safari has no install prompt: show the manual steps instead.
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&!standalone){msg.textContent='Tap the Share button, then “Add to Home Screen”.';go.textContent='OK';go.onclick=function(){no.onclick()};show()}
+})();
+</script>
+</body>
+</html>

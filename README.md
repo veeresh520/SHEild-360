@@ -1,8 +1,27 @@
 # SHEild 360
 
-A women's personal safety app prototype — SOS alert, live location sharing, journey check-ins, trusted contacts and nearby safe places, available in English, Hindi and Kannada.
+A women's personal safety app prototype: SOS alert, live location sharing, journey check-ins, trusted contacts and nearby safe places, in English, Hindi and Kannada.
 
 Built as a college mini project by Viresh R (II Year CSE, RYMEC).
 
+## Features
+- **Installable app (PWA)**: add it to your phone's home screen or install it on a laptop, and it opens in its own window
+- **Works offline** after the first visit
+- **Phone**: the app fills the whole screen, with room for notches and home bars
+- **Laptop/desktop**: the app shows in a phone frame next to a side panel for jumping between screens
+
 ## Run it
-Open `index.html` in any browser, or turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`) to get a live link.
+Open the live site (GitHub Pages), or open `index.html` in any browser.
+
+## Install
+- **Android (Chrome):** tap **Install** on the banner, or ⋮ menu → *Install app*
+- **iPhone (Safari):** Share → *Add to Home Screen*
+- **Laptop (Chrome/Edge):** click **Install app** in the side panel, or the install icon in the address bar
+
+## Files
+| File | Purpose |
+|---|---|
+| `index.html` | The whole app |
+| `manifest.webmanifest` | App name, icons and colours for installing |
+| `sw.js` | Service worker for offline support |
+| `icons/` | App icons |

@@ -1,0 +1,37 @@
+{
+  "name": "SHEild 360 – Personal Safety",
+  "short_name": "SHEild 360",
+  "description": "Women's personal safety app: SOS, live location sharing, journey check-ins, trusted contacts and safe places.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#3E1590",
+  "theme_color": "#6426C8",
+  "lang": "en",
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
