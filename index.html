@@ -412,7 +412,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
         <div class="card"><div class="row"><div class="ico"><svg class="i"><use href="#pin"/></svg></div><div class="grow"><div class="h3">Location access</div><div class="sub">Needed to share where you are.</div></div><button class="btn sm" id="stLoc" data-act="st-loc">Allow</button></div></div>
         <div class="card"><div class="row"><div class="ico"><svg class="i"><use href="#bell"/></svg></div><div class="grow"><div class="h3">Notifications</div><div class="sub">Check-in prompts and alerts.</div></div><button class="btn sm" id="stNot" data-act="st-not">Allow</button></div></div>
         <div class="card"><div class="row" style="margin-bottom:12px"><div class="ico"><svg class="i"><use href="#users"/></svg></div><div class="grow"><div class="h3">First trusted contact</div><div class="sub">Someone who gets your alerts.</div></div></div>
-          <div class="field" style="margin-bottom:10px"><input id="stCName" value="Mom" aria-label="Contact name"></div><div class="field" style="margin-bottom:12px"><input id="stCPhone" value="+91 98450 00001" aria-label="Contact phone"></div>
+          <div class="field" style="margin-bottom:10px"><input id="stCName" placeholder="Contact name" aria-label="Contact name"></div><div class="field" style="margin-bottom:12px"><input id="stCPhone" type="tel" placeholder="Contact phone" aria-label="Contact phone"></div>
           <button class="btn sec" id="stCon" data-act="st-con">Add contact</button></div>
         <button class="btn" data-act="st-finish">Finish setup</button>
       </div>
@@ -622,9 +622,7 @@ const S={lang:'en',theme:'light',cur:'splash',stack:[],battery:78,online:true,vi
  set:{countdown:5,silent:false,shake:true,lowbat:true,audio:false,contrast:false,reduce:false,haptics:true,ts:100,
   loc:true,expire:true,bio:true,anon:false,hide:false},
  locOK:false,notOK:false,
- contacts:[{id:1,name:'Mom',rel:'Mother',phone:'+91 98450 00001',st:'active',guardian:true,h:320,share:true},{id:2,name:'Rohan',rel:'Brother',phone:'+91 98450 00002',st:'active',guardian:true,h:260,share:true},{id:3,name:'Priya',rel:'Roommate',phone:'+91 98450 00003',st:'active',guardian:false,h:170,share:false},{id:4,name:'Dad',rel:'Father',phone:'+91 98450 00004',st:'invited',guardian:false,h:30,share:false}],
- notifs:[{id:1,ic:'ok',i:'check',t:'Test alert delivered to Rohan',w:'2 h ago',u:true},{id:2,ic:'',i:'users',t:'Priya accepted your invite',w:'Yesterday',u:true},{id:3,ic:'ok',i:'shield-check',t:'Safe arrival sent to Mom',w:'Yesterday',u:true},{id:4,ic:'warn',i:'battery',t:'Tip: keep battery above 20% on late journeys',w:'Mon',u:false}],
- hist:[{id:1,t:'Journey: College to Home',k:'journey',w:'Yesterday, 6:42 PM',st:'Completed',ev:['Journey started with 2 contacts','Check-in confirmed at 6:57 PM','Arrived home. Safe arrival sent to Mom']},{id:2,t:'SOS drill',k:'sos',w:'Mon, 11:05 AM',st:'Resolved',ev:['SOS triggered','Location captured','3 contacts alerted','Resolved by you after 1 min']}],
+ contacts:[],notifs:[],hist:[],
  journey:null,route:0,dest:'Home, Jayanagar',ci:15,inc:null,filter:'all',place:null,
  timers:{}};
 const ROUTES=[
@@ -694,8 +692,18 @@ function applyUser(){
   $('#pBlood').value=U.blood||'';$('#pNote').value=U.note||'';$('#pHome').value=U.home||'';
   $('#linkIn').value='sheild.app/t/'+slug()+'-9f3k';
 }
-function signIn(id){const u=getUsers()[id];if(!u)return false;U=Object.assign({id},u);try{localStorage.setItem('sheild.session',id);localStorage.setItem('sheild.last',id)}catch(e){}applyUser();return true}
-function signOut(){U=null;try{localStorage.removeItem('sheild.session')}catch(e){}}
+
+/* per-user saved data (contacts, notifications, history, settings) */
+const dkey=()=>'sheild.data.'+U.id;
+function loadData(){let d=null;try{d=JSON.parse(localStorage.getItem(dkey())||'null')}catch(e){}
+  S.contacts=d&&d.contacts||[];S.notifs=d&&d.notifs||[];S.hist=d&&d.hist||[];S.tested=!!(d&&d.tested);S.conOK=!!(d&&d.conOK);S.locOK=!!(d&&d.locOK);S.notOK=!!(d&&d.notOK);
+  if(d&&d.set)Object.assign(S.set,d.set);try{renderBadge()}catch(e){}}
+let lastSnap='';
+function saveData(){if(!U)return;try{const j=JSON.stringify({contacts:S.contacts,notifs:S.notifs,hist:S.hist,set:S.set,tested:S.tested,conOK:S.conOK,locOK:S.locOK,notOK:S.notOK});if(j!==lastSnap){localStorage.setItem(dkey(),j);lastSnap=j}}catch(e){}}
+setInterval(saveData,700);addEventListener('pagehide',saveData);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveData()});
+function resetData(){S.contacts=[];S.notifs=[];S.hist=[];S.tested=false;S.conOK=S.locOK=S.notOK=false;S.journey=null;lastSnap=''}
+function signIn(id){const u=getUsers()[id];if(!u)return false;saveData();U=Object.assign({id},u);loadData();lastSnap='';try{localStorage.setItem('sheild.session',id);localStorage.setItem('sheild.last',id)}catch(e){}applyUser();return true}
+function signOut(){saveData();U=null;resetData();try{localStorage.removeItem('sheild.session')}catch(e){}}
 function hooks_auth_tab(el){const r=el.dataset.val==='register';S.reg=r;$$('#authSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#fName').hidden=!r;$('#authTitle').textContent=r?'Create your account':'Welcome back';$('#authSub').textContent=r?'Join SHEild 360 in under a minute.':'Log in to open your safety network.';$('#authGo').textContent=r?'Create account':'Log in'}
 function authTab(r){hooks_auth_tab($$('#authSeg button')[r?1:0])}
 
@@ -713,7 +721,7 @@ async function doAuth(){
   }else{
     if(!ex){authTab(true);toast('No account found for this email. Please register.','warn');return}
     if(ex.pw!==await hashPw(id,pw)){pwEl.closest('.field').classList.add('err');toast('Wrong password. Try again.','warn');return}
-    signIn(id);toast('Logged in','check');setTimeout(()=>{S.stack=[];show('home')},500);
+    signIn(id);renderBadge();toast('Logged in','check');setTimeout(()=>{S.stack=[];show('home')},500);
   }
 }
 
@@ -806,8 +814,10 @@ function renderPlaces(){
    <g transform="translate(140 230)"><circle r="20" fill="var(--primary)" opacity=".18"/><circle r="8" fill="var(--primary)" stroke="#fff" stroke-width="3"/></g></svg>`;
   $('#pList').innerHTML=L.map(p=>`<button class="card row" style="text-align:left;width:100%;${S.place===p.id?'border-color:var(--primary)':''}" data-act="place" data-id="${p.id}"><div class="ico" style="color:${PT[p.t].c}">${I(PT[p.t].ic)}</div><div class="grow"><b>${p.n}</b><div class="sub">${PT[p.t].l} · ${p.d} · ${p.o}</div></div>${p.v?`<span class="chip ok">${I('check')}</span>`:'<span class="chip mute">Unverified</span>'}</button>`).join('')}
 
+const EMPTY=(t,m)=>`<div class="card" style="text-align:center"><div class="h3">${t}</div><div class="sub" style="margin-top:6px">${m}</div></div>`;
 /* ---------- contacts ---------- */
-function renderContacts(){
+function renderContacts(){renderContacts0();if(!S.contacts.length)$('#cList').innerHTML=EMPTY('No trusted contacts yet','Tap + at the top to add someone who gets your alerts.')}
+function renderContacts0(){
   $('#cList').innerHTML=S.contacts.map((c,i)=>`<div class="card"><div class="row">${av(c)}<div class="grow"><b>${c.name}</b> <span class="sub">· ${c.rel}</span><div class="sub">${c.phone}</div></div>
    <span class="chip ${c.st==='active'?'ok':'warn'}">${c.st==='active'?'Active':'Invited'}</span></div>
    <div class="sp" style="margin-top:12px"><div class="row" style="gap:6px"><span class="chip mute">Priority ${i+1}</span>
@@ -817,9 +827,11 @@ function renderContacts(){
    ${c.st==='active'?`<div class="sp" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div><b>Guardian mode</b><div class="sub">Can watch active journeys</div></div><button class="tg" role="switch" aria-checked="${c.guardian}" data-act="guardian" data-id="${c.id}" aria-label="Guardian mode for ${c.name}"></button></div>`:''}</div>`).join('')||'<div class="card sub">No contacts yet. Tap + to add one.</div>'}
 
 /* ---------- history / notifs / privacy ---------- */
-function renderHistory(){
+function renderHistory(){renderHistory0();if(!S.hist.length)$('#hList').innerHTML=EMPTY('No incidents yet','Your journeys and SOS alerts will show up here.')}
+function renderHistory0(){
   $('#hList').innerHTML=S.hist.map(h=>`<button class="card row" style="text-align:left;width:100%" data-act="hist" data-id="${h.id}"><div class="ico ${h.k==='sos'?'sos':'ok'}">${I(h.k==='sos'?'siren':'route')}</div><div class="grow"><b>${h.t}</b><div class="sub">${h.w}</div></div><span class="chip ok">${h.st}</span></button>`).join('')}
-function renderNotifs(){
+function renderNotifs(){renderNotifs0();if(!S.notifs.length)$('#nList').innerHTML=EMPTY('No notifications','You are all caught up.')}
+function renderNotifs0(){
   $('#nList').innerHTML=S.notifs.map(n=>`<button class="row" style="width:100%;text-align:left" data-act="nread" data-id="${n.id}"><div class="ico ${n.ic}">${I(n.i)}</div><div class="grow"><div style="font-weight:${n.u?700:500}">${n.t}</div><div class="sub">${n.w}</div></div>${n.u?'<span class="unread"></span>':''}</button>`).join('');renderBadge()}
 function renderPrivacy(){
   const L=[['loc','pin','Share live location','Only during journeys and SOS'],['expire','clock','Auto-expire tracking links','Links stop working on their own'],['bio','finger','Fingerprint lock','Ask before opening the app'],['audio','mic','Allow audio recording in SOS','Needs your consent each time'],['hide','lock','Hide app name on notifications','More discreet alerts'],['anon','eye','Share anonymous usage data','Helps improve safety features']];
@@ -951,8 +963,8 @@ const A={
  'auth-bio'(){const last=localStorage.getItem('sheild.last');if(!last||!getUsers()[last]){toast('Log in or register first to use fingerprint.','warn');return}toast('Fingerprint recognised','finger');signIn(last);setTimeout(()=>{S.stack=[];show('home')},600)},
  'st-loc'(el){S.locOK=true;el.textContent='Allowed';el.className='chip ok'},
  'st-not'(el){S.notOK=true;el.textContent='Allowed';el.className='chip ok'},
- 'st-con'(el){const n=$('#stCName').value.trim()||'Mom';S.contacts[0].name=n;S.conOK=true;el.innerHTML=I('check')+' Added';el.className='btn green'},
- 'st-finish'(){if(!(S.locOK&&S.notOK&&S.conOK)){toast('Complete all three steps first.','warn');return}S.stack=[];show('home');toast('You are all set. Stay safe.','shield-check')},
+ 'st-con'(el){const n=$('#stCName').value.trim(),p=$('#stCPhone').value.trim();if(!n||!p){toast('Enter a name and phone number.','warn');return}S.contacts.push({id:Date.now(),name:n,rel:'Contact',phone:p,st:'active',guardian:false,h:Math.floor(Math.random()*360),share:true});S.conOK=true;el.innerHTML=I('check')+' Added';el.className='btn green'},
+ 'st-finish'(){if(!(S.locOK&&S.notOK&&(S.conOK||S.contacts.length))){toast('Complete all three steps first.','warn');return}S.stack=[];show('home');toast('You are all set. Stay safe.','shield-check')},
  'why'(){$('#why').classList.toggle('on')},
  'call112'(){callSheet('112')},'call'(el){callSheet(el.dataset.n)},
  'sos-now'(){fire()},'sos-cancel'(){cancelSOS()},
@@ -994,9 +1006,9 @@ const A={
  'dirs'(){closeSheet();toast('Walking directions opened (prototype)','nav')},
  'report'(el){const p=PL.find(x=>x.id==el.dataset.id);openSheet(`<h3>Report ${p.n}</h3><p class="sub" style="margin:0">What is wrong?</p><div class="list">${['Wrong location','Closed or no longer exists','Wrong opening hours','Request verification'].map(r=>`<button class="row" style="width:100%;text-align:left" data-act="report-send"><span class="tick" style="border-radius:50%"></span><b>${r}</b></button>`).join('')}</div>`)},
  'report-send'(){closeSheet();toast('Thanks. We will review this place.','flag')},
- 'add-open'(){openSheet(`<h3>Add trusted contact</h3><div class="field"><label class="lbl" for="nName">Name</label><input id="nName" placeholder="Name"></div><div class="field"><label class="lbl" for="nPhone">Phone</label><input id="nPhone" placeholder="+91 98450 00000"></div><div class="field"><label class="lbl" for="nRel">Relation</label><select id="nRel"><option>Friend</option><option>Parent</option><option>Sibling</option><option>Roommate</option></select></div><button class="btn" data-act="add-save">Send invitation</button><button class="btn sec" data-act="copy-inv">${I('copy')}Copy invite link</button>`)},
+ 'add-open'(){openSheet(`<h3>Add trusted contact</h3><div class="field"><label class="lbl" for="nName">Name</label><input id="nName" placeholder="Name"></div><div class="field"><label class="lbl" for="nPhone">Phone</label><input id="nPhone" placeholder="+91 98450 00000"></div><div class="field"><label class="lbl" for="nRel">Relation</label><select id="nRel"><option>Friend</option><option>Parent</option><option>Sibling</option><option>Roommate</option></select></div><button class="btn" data-act="add-save">Add contact</button><button class="btn sec" data-act="copy-inv">${I('copy')}Copy invite link</button>`)},
  'add-save'(){const n=$('#nName').value.trim(),p=$('#nPhone').value.trim();if(!n){toast('Enter a name.','warn');return}
-   S.contacts.push({id:Date.now(),name:n,rel:$('#nRel').value,phone:p||'+91 98450 00009',st:'invited',guardian:false,h:Math.floor(Math.random()*360),share:false});closeSheet();renderContacts();toast('Invitation sent to '+n,'send')},
+   S.contacts.push({id:Date.now(),name:n,rel:$('#nRel').value,phone:p||'Not provided',st:'active',guardian:false,h:Math.floor(Math.random()*360),share:true});closeSheet();renderContacts();toast(n+' added as a trusted contact','check')},
  'copy-inv'(){try{navigator.clipboard.writeText('https://sheild.app/invite/'+slug()+'-7q2').catch(()=>{})}catch(e){}toast('Invite link copied','copy')},
  'test'(el){const c=S.contacts.find(x=>x.id==el.dataset.id);el.textContent='Sending…';
    setTimeout(()=>{if(c.st==='invited'){el.textContent='Resend';toast('Invitation resent to '+c.name,'send');return}el.textContent='Delivered';S.tested=true;toast('Test alert delivered to '+c.name,'check');push('ok','check','Test alert delivered to '+c.name);setTimeout(()=>{el.textContent='Test'},2200)},1100)},
