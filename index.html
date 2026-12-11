@@ -523,6 +523,8 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       <div class="pad">
         <div class="seg" id="viewSeg"><button class="on" data-act="view" data-val="me">My view</button><button data-act="view" data-val="guardian">Guardian view</button></div>
         <div class="guardian" id="gBanner"><svg class="i"><use href="#eye"/></svg><span id="gTxt">Watching <span class="u-first">your</span> journey as Mom</span></div>
+        <div class="card" id="liveCard"><div class="sp" style="margin-bottom:6px"><div class="h3">Real live location</div><span class="chip mute" id="liveChip">Off</span></div><div class="sub" id="liveSub">Show your actual position on the map. Handy for the presentation.</div><button class="btn" id="liveBtn" style="margin-top:12px" data-act="live-toggle">Use my live location</button></div>
+        <div class="mapc" id="liveMap" style="display:none;height:300px"><iframe id="liveFrame" title="Your live location" style="width:100%;height:100%;border:0" loading="lazy"></iframe></div>
         <div class="mapc" id="trkMap"></div>
         <div class="meta"><div><b id="mEta">18 min</b><span>Arrival</span></div><div><b id="mBat">78%</b><span>Battery</span></div><div><b id="mNet">Online</b><span id="mUpd">Updated now</span></div></div>
         <div class="card"><div class="sp" style="margin-bottom:10px"><div class="h3">Tracking link</div><span class="chip warn" id="expChip">Expires in 2 h</span></div>
@@ -725,6 +727,35 @@ async function doAuth(){
   }
 }
 
+/* ---------- real live location (browser geolocation) ---------- */
+let GEO=null,geoWatch=null,geoLast=null;
+const geoTxt=()=>GEO?GEO.lat.toFixed(5)+', '+GEO.lon.toFixed(5):'12.9308, 77.5838';
+const mapsLink=()=>GEO?'https://www.google.com/maps?q='+GEO.lat+','+GEO.lon:null;
+function liveUI(on){
+  $('#liveMap').style.display=on?'block':'none';$('#trkMap').style.display=on?'none':'';
+  $('#liveChip').textContent=on?'Live':'Off';$('#liveChip').className='chip '+(on?'ok':'mute');
+  $('#liveBtn').textContent=on?'Stop live location':'Use my live location';
+  if(!on){$('#liveSub').textContent='Show your actual position on the map. Handy for the presentation.';$('#liveFrame').removeAttribute('src');geoLast=null}
+}
+function renderLive(){
+  if(!GEO||!$('#liveFrame'))return;
+  const moved=!geoLast||Math.abs(geoLast.lat-GEO.lat)>0.0002||Math.abs(geoLast.lon-GEO.lon)>0.0002;
+  if(moved){const d=0.004;geoLast={lat:GEO.lat,lon:GEO.lon};
+    $('#liveFrame').src=`https://www.openstreetmap.org/export/embed.html?bbox=${GEO.lon-d},${GEO.lat-d},${GEO.lon+d},${GEO.lat+d}&layer=mapnik&marker=${GEO.lat},${GEO.lon}`}
+  $('#liveSub').textContent=`${geoTxt()} · accuracy about ${Math.round(GEO.acc)} m · updated ${new Date(GEO.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
+  liveUI(true);
+}
+function liveOn(){
+  if(!navigator.geolocation){toast('This browser cannot share location.','warn');return}
+  if(!isSecureContext){toast('Live location needs https. Open the hosted site.','warn');return}
+  $('#liveSub').textContent='Waiting for your location. Please tap Allow.';$('#liveBtn').textContent='Stop live location';
+  geoWatch=navigator.geolocation.watchPosition(p=>{GEO={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy||0,t:Date.now()};renderLive()},
+    e=>{liveOff();toast(e.code===1?'Location permission denied. Allow it in browser settings.':'Could not get your location. Try again outdoors.','warn')},
+    {enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function liveOff(){if(geoWatch!=null)navigator.geolocation.clearWatch(geoWatch);geoWatch=null;GEO=null;liveUI(false)}
+try{navigator.getBattery&&navigator.getBattery().then(b=>{const f=()=>{S.battery=Math.round(b.level*100);try{updateTrackMeta()}catch(e){}};f();b.addEventListener('levelchange',f)})}catch(e){}
+
 const hooks={home:()=>renderHome(),explore:renderExplore,safety:renderSafety,contacts:renderContacts,places:renderPlaces,history:renderHistory,notifs:renderNotifs,privacy:renderPrivacy,track:renderTrack,journey:renderJourney,
   onboard:()=>{},auth:()=>{}};
 
@@ -781,7 +812,7 @@ function renderTrack(){
     <g id="meDot"><circle id="meRing" r="20" fill="var(--primary)" opacity=".18"><animate attributeName="r" values="12;24;12" dur="2.4s" repeatCount="indefinite"/></circle><circle r="9" fill="var(--primary)" stroke="#fff" stroke-width="3.5"/></g></svg>
     <div class="ov" style="top:10px;left:10px"><span class="glass">${I('clock')}<span id="oEta">${j?eta():'Not started'}</span></span></div>
     <div class="ov" style="top:10px;right:10px"><span class="glass" id="oNet">${I('wifi')}<span>${S.online?'Online':'Offline'}</span></span></div>`;
-  moveDot();updateTrackMeta();
+  moveDot();updateTrackMeta();liveUI(!!GEO);if(GEO)renderLive();
   $('#offBtn').textContent=S.online?'Go offline':'Back online';
   $('#trkState').textContent=j?'Sharing':'Idle';$('#trkState').className='chip '+(j?'ok':'mute');
   $('#gBanner').classList.toggle('on',S.view==='guardian');
@@ -872,7 +903,7 @@ function fire(){
   $('#alertList').innerHTML=act.map(c=>`<div class="row">${av(c,'sm')}<b class="grow">${c.name}</b><span class="chip warn" id="al${c.id}">Sending</span></div>`).join('');
   const ev=(ms,txt,k='',sub='')=>setTimeout(()=>{if(!S.inc)return;S.inc.ev.push(txt);const d=document.createElement('div');d.innerHTML=`<i class="${k}"></i><div><b>${txt}</b><small>${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}${sub?' · '+sub:''}</small></div>`;$('#incTl').appendChild(d)},ms);
   const set=(ms,id,txt,cls)=>setTimeout(()=>{const e=$('#al'+id);if(e){e.textContent=txt;e.className='chip '+cls}},ms);
-  ev(100,'SOS triggered','sos');ev(900,'Location captured','','12.9308 N, 77.5838 E');ev(1700,'Incident created','',id);
+  ev(100,'SOS triggered','sos');ev(900,'Location captured','',geoTxt());ev(1700,'Incident created','',id);
   act.forEach((c,i)=>{ev(2400+i*400,'Alert sent to '+c.name);set(2600+i*400,c.id,'Sent','warn');set(4200+i*500,c.id,'Delivered','ok')});
   ev(4500,'Live location link shared','ok','expires in 2 h');
   if(act[0]){ev(8000,act[0].name+' saw your alert','ok');set(8000,act[0].id,'Seen','ok')}
@@ -968,7 +999,8 @@ const A={
  'why'(){$('#why').classList.toggle('on')},
  'call112'(){callSheet('112')},'call'(el){callSheet(el.dataset.n)},
  'sos-now'(){fire()},'sos-cancel'(){cancelSOS()},
- 'share-link'(){try{navigator.clipboard.writeText('https://sheild.app/t/'+slug()+'-9f3k').catch(()=>{})}catch(e){}toast('Live location link copied','copy')},
+ 'live-toggle'(){geoWatch!=null?liveOff():liveOn()},
+ 'share-link'(){try{navigator.clipboard.writeText(mapsLink()||'https://sheild.app/t/'+slug()+'-9f3k').catch(()=>{})}catch(e){}toast('Live location link copied','copy')},
  'audio'(el){if(el.getAttribute('aria-checked')==='true'){el.setAttribute('aria-checked','false');toast('Recording stopped','mic');return}
    openSheet(`<div style="display:flex;flex-direction:column;gap:12px"><div class="ico" style="width:56px;height:56px">${I('mic')}</div><h3>Record audio?</h3><p class="sub" style="margin:0">SHEild 360 will record audio from this device and attach it to this incident. Only you and your trusted contacts can hear it. Recording laws differ by place, so make sure it is allowed where you are.</p></div><button class="btn" data-act="audio-yes">I consent, start recording</button><button class="btn ghost" data-act="close-sheet">Not now</button>`)},
  'audio-yes'(){closeSheet();$('#audioTg').setAttribute('aria-checked','true');toast('Recording started','mic')},
@@ -981,7 +1013,7 @@ const A={
  'countdown'(el){S.set.countdown=+el.dataset.val;$$('#cdSeg button').forEach(b=>b.classList.toggle('on',b===el))},
  'view'(el){S.view=el.dataset.val;$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#gBanner').classList.toggle('on',S.view==='guardian');toast(S.view==='guardian'?'Guardian view: read only':'Back to your view','eye')},
  'expiry'(el){S.expiry=el.dataset.val;$$('#expSeg button').forEach(b=>b.classList.toggle('on',b===el));$('#expChip').textContent='Expires in '+S.expiry;toast('Link now expires in '+S.expiry,'clock')},
- 'copy-link'(){try{navigator.clipboard.writeText($('#linkIn').value).catch(()=>{})}catch(e){}$('#linkIn').select();toast('Tracking link copied','copy')},
+ 'copy-link'(){try{navigator.clipboard.writeText(mapsLink()||$('#linkIn').value).catch(()=>{})}catch(e){}$('#linkIn').select();toast('Tracking link copied','copy')},
  'stop-share'(){if(S.journey){clearInterval(S.timers.j);S.journey=null;renderTrack();renderHome()}toast('Location sharing stopped','pin');push('','pin','You stopped sharing your location')},
  'sim-dev'(){if(!S.journey){toast('Start a journey first.','warn');return}S.journey.dev=true;moveDot();
    openSheet(`<div style="display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center"><div class="ico warn" style="width:64px;height:64px;border-radius:50%">${I('warn')}</div><h3>You seem off route</h3><p class="sub" style="margin:0">You are about 200 m from the planned route. Is everything okay?</p></div><button class="btn green" data-act="dev-ok">I'm okay, continue</button><button class="btn red" data-act="dev-help">I need help</button>`,true);push('warn','warn','Route deviation detected. Waiting for your confirmation.')},
