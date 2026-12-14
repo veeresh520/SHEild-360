@@ -399,7 +399,6 @@ input[type=range]{width:100%;accent-color:var(--primary)}
         <div class="field"><label class="lbl" for="inUser">Phone or email</label><input id="inUser" autocomplete="off" autocapitalize="none" placeholder="you@college.edu"></div>
         <div class="field"><label class="lbl" for="inPw">Password</label><div class="pw"><input id="inPw" type="password" autocomplete="off"><button data-act="show-pw" id="pwBtn">Show</button></div></div>
         <button class="btn" id="authGo" data-act="auth-submit">Log in</button>
-        <button class="btn sec" data-act="auth-bio"><svg class="i"><use href="#finger"/></svg>Use fingerprint</button>
         <p class="sub" style="text-align:center;margin:0">Your data is encrypted in transit and at rest.</p>
       </div>
     </section>
@@ -865,7 +864,7 @@ function renderNotifs(){renderNotifs0();if(!S.notifs.length)$('#nList').innerHTM
 function renderNotifs0(){
   $('#nList').innerHTML=S.notifs.map(n=>`<button class="row" style="width:100%;text-align:left" data-act="nread" data-id="${n.id}"><div class="ico ${n.ic}">${I(n.i)}</div><div class="grow"><div style="font-weight:${n.u?700:500}">${n.t}</div><div class="sub">${n.w}</div></div>${n.u?'<span class="unread"></span>':''}</button>`).join('');renderBadge()}
 function renderPrivacy(){
-  const L=[['loc','pin','Share live location','Only during journeys and SOS'],['expire','clock','Auto-expire tracking links','Links stop working on their own'],['bio','finger','Fingerprint lock','Ask before opening the app'],['audio','mic','Allow audio recording in SOS','Needs your consent each time'],['hide','lock','Hide app name on notifications','More discreet alerts'],['anon','eye','Share anonymous usage data','Helps improve safety features']];
+  const L=[['loc','pin','Share live location','Only during journeys and SOS'],['expire','clock','Auto-expire tracking links','Links stop working on their own'],['audio','mic','Allow audio recording in SOS','Needs your consent each time'],['hide','lock','Hide app name on notifications','More discreet alerts'],['anon','eye','Share anonymous usage data','Helps improve safety features']];
   $('#pvList').innerHTML=L.map(x=>`<div class="sp"><div class="row"><div class="ico">${I(x[1])}</div><div><b>${x[2]}</b><div class="sub">${x[3]}</div></div></div><button class="tg" role="switch" aria-checked="${!!S.set[x[0]]}" data-set="${x[0]}" aria-label="${x[2]}"></button></div>`).join('')}
 
 /* ---------- journey ---------- */
@@ -991,7 +990,6 @@ const A={
  'auth-tab'(el){hooks_auth_tab(el)},
  'show-pw'(){const i=$('#inPw'),s=i.type==='password';i.type=s?'text':'password';$('#pwBtn').textContent=s?'Hide':'Show'},
  'auth-submit'(){return doAuth()},
- 'auth-bio'(){const last=localStorage.getItem('sheild.last');if(!last||!getUsers()[last]){toast('Log in or register first to use fingerprint.','warn');return}toast('Fingerprint recognised','finger');signIn(last);setTimeout(()=>{S.stack=[];show('home')},600)},
  'st-loc'(el){S.locOK=true;el.textContent='Allowed';el.className='chip ok'},
  'st-not'(el){S.notOK=true;el.textContent='Allowed';el.className='chip ok'},
  'st-con'(el){const n=$('#stCName').value.trim(),p=$('#stCPhone').value.trim();if(!n||!p){toast('Enter a name and phone number.','warn');return}S.contacts.push({id:Date.now(),name:n,rel:'Contact',phone:p,st:'active',guardian:false,h:Math.floor(Math.random()*360),share:true});S.conOK=true;el.innerHTML=I('check')+' Added';el.className='btn green'},
