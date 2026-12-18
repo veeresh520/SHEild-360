@@ -426,6 +426,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
       </div>
       <div class="pad">
         <div class="control"><svg class="shield" viewBox="0 0 64 72"><use href="#logo"/></svg><div class="grow"><div class="h3" data-i="incontrol">You're in control.</div><div class="sub" data-i="configured">Your emergency network is configured.</div><div class="row" style="margin-top:8px"><div class="stack" id="homeStack"></div><span class="chip ok" id="homeReady">3 ready</span></div></div></div>
+        <div class="card row" id="instCard" hidden style="gap:12px;align-items:center"><svg width="40" height="45" viewBox="0 0 64 72"><use href="#logo"/></svg><div class="grow"><div class="h3">Install SHEild 360</div><div class="sub" id="instSub">Add it to your home screen for one-tap SOS, like a real app.</div></div><button class="railinstall on" id="instGo" type="button" style="display:flex">Install</button></div>
         <div>
           <div class="sosbox"><span class="pulse"></span><span class="pulse b"></span>
             <button class="sosbtn" id="sosBtn" aria-label="SOS, tap for help"><b>SOS</b><small data-i="tap">Tap for help</small></button></div>
@@ -1156,8 +1157,15 @@ $('#s-splash').addEventListener('click',()=>{clearTimeout(S.timers.splash);show(
     if(deferred){deferred.prompt();deferred.userChoice.finally(function(){deferred=null;hide();rail.classList.remove('on')})}
   }
   go.onclick=install;rail.onclick=install;
+  var card=document.getElementById('instCard'),igo=document.getElementById('instGo'),isub=document.getElementById('instSub');
+  if(card&&!standalone)card.hidden=false;
+  var isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(igo)igo.onclick=function(){
+    if(deferred){install();return}
+    isub.textContent=isIos?'Tap the Share button, then “Add to Home Screen”.':'Open the browser menu (⋮), then tap “Install app” or “Add to Home screen”.';
+  };
   no.onclick=function(){hide();try{localStorage.setItem('sheildInstallNo',Date.now())}catch(e){}};
-  addEventListener('appinstalled',function(){hide();rail.classList.remove('on')});
+  addEventListener('appinstalled',function(){hide();rail.classList.remove('on');var c=document.getElementById('instCard');if(c)c.hidden=true});
   // iPhone/iPad Safari has no install prompt: show the manual steps instead.
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(ios&&!standalone){msg.textContent='Tap the Share button, then “Add to Home Screen”.';go.textContent='OK';go.onclick=function(){no.onclick()};show()}
