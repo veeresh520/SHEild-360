@@ -4,6 +4,8 @@ A women's personal safety app prototype: SOS alert, live location sharing, journ
 
 Built as a college mini project by Viresh R (II Year CSE, RYMEC).
 
+> **Note:** This is a prototype for demonstration, so don't rely on it in a real emergency. In India, call **112**.
+
 ## Features
 - **Installable app (PWA)**: add it to your phone's home screen or install it on a laptop, and it opens in its own window
 - **Works offline** after the first visit
