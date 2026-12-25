@@ -12,6 +12,10 @@ Built as a college mini project by Viresh R (II Year CSE, RYMEC).
 - **Phone**: the app fills the whole screen, with room for notches and home bars
 - **Laptop/desktop**: the app shows in a phone frame next to a side panel for jumping between screens
 
+## Your data
+- Accounts, trusted contacts, history and settings are saved in this browser (`localStorage`), so they don't sync between devices
+- Location comes from the browser's GPS and is shown on an OpenStreetMap view
+
 ## Run it
 Open the live site: https://sheild360-nine.vercel.app, or open `index.html` in any browser.
 
