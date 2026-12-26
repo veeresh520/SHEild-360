@@ -529,7 +529,7 @@ input[type=range]{width:100%;accent-color:var(--primary)}
         <div class="meta"><div><b id="mEta">18 min</b><span>Arrival</span></div><div><b id="mBat">78%</b><span>Battery</span></div><div><b id="mNet">Online</b><span id="mUpd">Updated now</span></div></div>
         <div class="card"><div class="sp" style="margin-bottom:10px"><div class="h3">Tracking link</div><span class="chip warn" id="expChip">Expires in 2 h</span></div>
           <div class="seg" id="expSeg"><button data-act="expiry" data-val="30 min">30 min</button><button data-act="expiry" data-val="1 h">1 h</button><button class="on" data-act="expiry" data-val="2 h">2 h</button></div>
-          <div class="row" style="margin-top:12px"><div class="field grow"><input readonly value="sheild.app/t/me" id="linkIn" aria-label="Tracking link"></div><button class="iconbtn" data-act="copy-link" aria-label="Copy link"><svg class="i"><use href="#copy"/></svg></button></div>
+          <div class="row" style="margin-top:12px"><div class="field grow"><input readonly value="sheild360-nine.vercel.app" id="linkIn" aria-label="Tracking link"></div><button class="iconbtn" data-act="copy-link" aria-label="Copy link"><svg class="i"><use href="#copy"/></svg></button></div>
           <button class="btn ghost" style="margin-top:12px" data-act="stop-share">Stop sharing</button></div>
         <div class="card"><div class="h3" style="margin-bottom:4px">Safety simulations</div><div class="sub" style="margin-bottom:12px">Try how SHEild 360 reacts.</div>
           <div class="filters" style="flex-wrap:wrap;overflow:visible"><button data-act="sim-dev">Route deviation</button><button data-act="sim-bat">Low battery</button><button data-act="sim-off" id="offBtn">Go offline</button><button data-act="sim-arrive">Arrive safely</button></div></div>
@@ -692,7 +692,7 @@ function applyUser(){
   $$('.u-name').forEach(e=>e.textContent=U.name);
   $$('.u-id').forEach(e=>e.textContent=U.id);
   $('#pBlood').value=U.blood||'';$('#pNote').value=U.note||'';$('#pHome').value=U.home||'';
-  $('#linkIn').value='sheild.app/t/'+slug()+'-9f3k';
+  $('#linkIn').value='sheild360-nine.vercel.app';
 }
 
 /* per-user saved data (contacts, notifications, history, settings) */
@@ -999,7 +999,7 @@ const A={
  'call112'(){callSheet('112')},'call'(el){callSheet(el.dataset.n)},
  'sos-now'(){fire()},'sos-cancel'(){cancelSOS()},
  'live-toggle'(){geoWatch!=null?liveOff():liveOn()},
- 'share-link'(){try{navigator.clipboard.writeText(mapsLink()||'https://sheild.app/t/'+slug()+'-9f3k').catch(()=>{})}catch(e){}toast('Live location link copied','copy')},
+ 'share-link'(){try{navigator.clipboard.writeText(mapsLink()||'https://sheild360-nine.vercel.app/').catch(()=>{})}catch(e){}toast(mapsLink()?'Live location link copied':'No GPS yet, app link copied','copy')},
  'audio'(el){if(el.getAttribute('aria-checked')==='true'){el.setAttribute('aria-checked','false');toast('Recording stopped','mic');return}
    openSheet(`<div style="display:flex;flex-direction:column;gap:12px"><div class="ico" style="width:56px;height:56px">${I('mic')}</div><h3>Record audio?</h3><p class="sub" style="margin:0">SHEild 360 will record audio from this device and attach it to this incident. Only you and your trusted contacts can hear it. Recording laws differ by place, so make sure it is allowed where you are.</p></div><button class="btn" data-act="audio-yes">I consent, start recording</button><button class="btn ghost" data-act="close-sheet">Not now</button>`)},
  'audio-yes'(){closeSheet();$('#audioTg').setAttribute('aria-checked','true');toast('Recording started','mic')},
@@ -1040,7 +1040,7 @@ const A={
  'add-open'(){openSheet(`<h3>Add trusted contact</h3><div class="field"><label class="lbl" for="nName">Name</label><input id="nName" placeholder="Name"></div><div class="field"><label class="lbl" for="nPhone">Phone</label><input id="nPhone" placeholder="+91 98450 00000"></div><div class="field"><label class="lbl" for="nRel">Relation</label><select id="nRel"><option>Friend</option><option>Parent</option><option>Sibling</option><option>Roommate</option></select></div><button class="btn" data-act="add-save">Add contact</button><button class="btn sec" data-act="copy-inv">${I('copy')}Copy invite link</button>`)},
  'add-save'(){const n=$('#nName').value.trim(),p=$('#nPhone').value.trim();if(!n){toast('Enter a name.','warn');return}
    S.contacts.push({id:Date.now(),name:n,rel:$('#nRel').value,phone:p||'Not provided',st:'active',guardian:false,h:Math.floor(Math.random()*360),share:true});closeSheet();renderContacts();toast(n+' added as a trusted contact','check')},
- 'copy-inv'(){try{navigator.clipboard.writeText('https://sheild.app/invite/'+slug()+'-7q2').catch(()=>{})}catch(e){}toast('Invite link copied','copy')},
+ 'copy-inv'(){try{navigator.clipboard.writeText('https://sheild360-nine.vercel.app/').catch(()=>{})}catch(e){}toast('Invite link copied','copy')},
  'test'(el){const c=S.contacts.find(x=>x.id==el.dataset.id);el.textContent='Sending…';
    setTimeout(()=>{if(c.st==='invited'){el.textContent='Resend';toast('Invitation resent to '+c.name,'send');return}el.textContent='Delivered';S.tested=true;toast('Test alert delivered to '+c.name,'check');push('ok','check','Test alert delivered to '+c.name);setTimeout(()=>{el.textContent='Test'},2200)},1100)},
  'up'(el){const i=S.contacts.findIndex(x=>x.id==el.dataset.id);if(i>0){[S.contacts[i-1],S.contacts[i]]=[S.contacts[i],S.contacts[i-1]];renderContacts()}},
