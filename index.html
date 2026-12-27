@@ -684,7 +684,6 @@ function getUsers(){try{return JSON.parse(localStorage.getItem('sheild.users')||
 function putUsers(u){try{localStorage.setItem('sheild.users',JSON.stringify(u))}catch(e){}}
 async function hashPw(id,pw){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sheild360|'+id+'|'+pw));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+btoa(unescape(encodeURIComponent(id+'|'+pw)))}}
 function firstName(){return U?(U.name.trim().split(/\s+/)[0]||U.name):''}
-function slug(){return U?(firstName().toLowerCase().replace(/[^a-z0-9]/g,'')||'me'):'me'}
 function applyUser(){
   if(!U)return;
   $$('.u-init').forEach(e=>e.textContent=(U.name.trim()[0]||'?').toUpperCase());
